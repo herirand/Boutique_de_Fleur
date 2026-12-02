@@ -1,0 +1,156 @@
+// MODIFIÉ : assemblage complet des plugins, routes publiques et routes admin.
+import { mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import Fastify, { type FastifyError } from 'fastify'
+import cors from '@fastify/cors'
+import fastifyJwt from '@fastify/jwt'
+import fastifyMultipart from '@fastify/multipart'
+import fastifyStatic from '@fastify/static'
+import fastifySwagger from '@fastify/swagger'
+import fastifySwaggerUi from '@fastify/swagger-ui'
+import { ZodError } from 'zod'
+import { env } from './config/env.js'
+import { UPLOAD_DIR } from './config/path.js'
+import { AppError } from './lib/app.error.js'
+import { authRoutes } from './routes/auth.js'
+import { orderRoutes } from './routes/orders.js'
+import { publicRoutes } from './routes/public.js'
+import { quoteRoutes } from './routes/quotes.js'
+import { adminRoutes } from './routes/admin/index.js'
+
+interface DatabaseError {
+  code?: string
+  constraint?: string
+}
+
+function postgresError(error: unknown): DatabaseError | null {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    return error as DatabaseError
+  }
+  return null
+}
+
+export async function buildApp() {
+  const app = Fastify({ logger: true })
+
+  await mkdir(join(UPLOAD_DIR, 'media'), { recursive: true })
+  await mkdir(join(UPLOAD_DIR, 'quotes'), { recursive: true })
+
+  await app.register(cors, {
+    origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',').map((value) => value.trim()),
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+
+  await app.register(fastifyMultipart, {
+    limits: { fileSize: 5 * 1024 * 1024, files: 5 },
+  })
+
+  await app.register(fastifyStatic, {
+    root: UPLOAD_DIR,
+    prefix: '/uploads/',
+    decorateReply: false,
+  })
+
+  await app.register(fastifyJwt, {
+    secret: env.JWT_SECRET,
+    sign: { expiresIn: env.JWT_ACCESS_TTL },
+  })
+
+  await app.register(fastifySwagger, {
+    openapi: {
+      info: {
+        title: 'i.fleur API',
+        description: 'API de la boutique i.fleur : catalogue, contenu, commandes et administration.',
+        version: '1.0.0',
+      },
+      tags: [
+        { name: 'public', description: 'Lecture publique du storefront' },
+        { name: 'orders', description: 'Création des commandes invitées' },
+        { name: 'quotes', description: 'Demandes de devis et de contact' },
+        { name: 'auth', description: 'Authentification admin' },
+        { name: 'admin', description: 'Gestion admin' },
+      ],
+      components: {
+        securitySchemes: {
+          bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        },
+      },
+    },
+  })
+
+  await app.register(fastifySwaggerUi, { routePrefix: '/docs' })
+
+  app.decorateRequest('admin')
+
+  await app.register(authRoutes, { prefix: '/api/auth' })
+  await app.register(publicRoutes, { prefix: '/api' })
+  await app.register(orderRoutes, { prefix: '/api/orders' })
+  await app.register(quoteRoutes, { prefix: '/api/quotes' })
+  await app.register(adminRoutes, { prefix: '/api/admin' })
+
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+    if (error instanceof AppError) {
+      return reply.status(error.statusCode).send({
+        statusCode: error.statusCode,
+        error: error.code ?? 'APP_ERROR',
+        message: error.message,
+      })
+    }
+
+    if (error instanceof ZodError) {
+      return reply.status(400).send({
+        statusCode: 400,
+        error: 'VALIDATION_ERROR',
+        message: error.issues.map((issue) => issue.message).join(', '),
+        issues: error.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        })),
+      })
+    }
+
+    if (error.validation) {
+      return reply.status(400).send({
+        statusCode: 400,
+        error: 'VALIDATION_ERROR',
+        message: error.message,
+      })
+    }
+
+    const dbError = postgresError(error)
+    if (dbError?.code === '23505') {
+      return reply.status(409).send({
+        statusCode: 409,
+        error: 'DUPLICATE_VALUE',
+        message: 'Cette valeur existe déjà',
+        constraint: dbError.constraint,
+      })
+    }
+    if (dbError?.code === '23503') {
+      return reply.status(409).send({
+        statusCode: 409,
+        error: 'RELATED_RESOURCE',
+        message: 'Cette ressource est liée à une autre donnée',
+        constraint: dbError.constraint,
+      })
+    }
+    if (dbError?.code === '23514') {
+      return reply.status(400).send({
+        statusCode: 400,
+        error: 'CHECK_CONSTRAINT',
+        message: 'Valeur refusée par une contrainte métier',
+        constraint: dbError.constraint,
+      })
+    }
+
+    request.log.error(error)
+    return reply.status(error.statusCode ?? 500).send({
+      statusCode: error.statusCode ?? 500,
+      error: error.code ?? 'INTERNAL_ERROR',
+      message: env.NODE_ENV === 'production' ? 'Erreur interne du serveur' : error.message,
+    })
+  })
+
+  return app
+}

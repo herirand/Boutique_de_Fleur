@@ -1,0 +1,592 @@
+/* NOUVEAU : compléments de l'administration connectée, sans modifier le CSS public. */
+.admin>aside {
+  overflow-y: auto;
+}
+
+.adminUser {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #666;
+  font-size: 13px;
+}
+
+.adminStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.adminCard,
+.adminSubCard {
+  background: #fff;
+  padding: 26px;
+  min-width: 0;
+}
+
+.adminSubCard {
+  background: #f7f5f0;
+  padding: 18px;
+}
+
+.adminCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.adminCardHead h2,
+.adminSubCard h3 {
+  font: 400 29px var(--font-serif);
+  margin: 5px 0 0;
+}
+
+.adminSubCard h3 {
+  font-size: 22px;
+}
+
+.adminCardHead .button,
+.adminFormActions .button,
+.adminInlineForm .button {
+  white-space: nowrap;
+}
+
+.adminNotice {
+  margin: 12px 0;
+  padding: 12px 15px;
+  background: #f8e6e2;
+  color: #8a342a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.adminNotice.success {
+  background: #e7eee3;
+  color: #46603f;
+}
+
+.adminNotice.muted {
+  background: #f1efe9;
+  color: #6d6b64;
+}
+
+.adminFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.adminFilters input,
+.adminFilters select,
+.adminInlineActions select,
+.adminInlineActions input {
+  border: 1px solid #d3d1cb;
+  background: #fff;
+  min-height: 44px;
+  padding: 0 12px;
+  min-width: 0;
+}
+
+.adminDataTable {
+  border-top: 1px solid #deddd8;
+}
+
+.adminDataTableHead,
+.adminDataTable article {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.5fr) minmax(130px, 1.2fr) minmax(90px, 0.8fr) minmax(95px, 0.8fr) minmax(120px, auto);
+  gap: 14px;
+  align-items: center;
+}
+
+.adminDataTableHead {
+  padding: 12px 5px;
+  color: #85827b;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.adminDataTable article {
+  border-top: 1px solid #ebe9e4;
+  padding: 13px 5px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.adminDataTable article.selected {
+  background: #faf7f0;
+}
+
+.adminDataTable article>span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adminSubline {
+  display: block;
+  color: #85827b;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.adminRowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.adminRowActions button {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.adminRowActions button.danger,
+.button.danger {
+  color: #9d3d32;
+}
+
+.status.muted {
+  background: #eeece7;
+  color: #77736c;
+}
+
+.adminModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(20, 19, 17, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.adminModal {
+  background: #f3f1ec;
+  width: min(620px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.adminModal.wide {
+  width: min(980px, 100%);
+}
+
+.adminModal>header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #252522;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+}
+
+.adminModal>header h2 {
+  font: 400 25px var(--font-serif);
+}
+
+.adminIconButton {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.adminModalBody {
+  padding: 24px;
+}
+
+.adminFormGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.adminFormGrid label,
+.adminInlineForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  color: #666;
+}
+
+.adminFormGrid label.wide,
+.adminFormGrid .wide {
+  grid-column: 1 / -1;
+}
+
+.adminFormGrid input,
+.adminFormGrid select,
+.adminFormGrid textarea,
+.adminInlineForm input,
+.adminInlineForm select,
+.adminInlineForm textarea {
+  border: 1px solid #d3d1cb;
+  background: #fff;
+  padding: 11px 12px;
+  min-height: 43px;
+  width: 100%;
+  font: inherit;
+  resize: vertical;
+}
+
+.adminFormGrid input[type="checkbox"],
+.checkboxLabel input[type="checkbox"] {
+  width: 16px;
+  min-height: 16px;
+  height: 16px;
+  padding: 0;
+  accent-color: #252522;
+}
+
+.checkboxLabel {
+  flex-direction: row !important;
+  align-items: center;
+}
+
+.adminFormSection {
+  font: 400 23px var(--font-serif);
+  margin-top: 10px;
+}
+
+.adminFormActions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.adminInlineForm {
+  background: #f7f5f0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adminInlineForm h3 {
+  font: 400 22px var(--font-serif);
+}
+
+.adminUploadButton {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.adminUploadButton input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.adminMediaGrid,
+.adminGalleryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adminMediaGrid article,
+.adminGalleryGrid article {
+  background: #f7f5f0;
+  min-width: 0;
+}
+
+.adminMediaGrid img,
+.adminGalleryGrid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+}
+
+.adminMediaGrid article>div,
+.adminGalleryGrid article>div {
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adminMediaGrid small,
+.adminGalleryGrid small {
+  color: #77736c;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.adminMediaGrid p {
+  font-size: 13px;
+  color: #55534e;
+}
+
+.adminMediaPreview {
+  grid-column: 1 / -1;
+  max-height: 190px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.adminGalleryGrid .status {
+  justify-self: start;
+}
+
+.adminSeasonGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.adminCheckList {
+  max-height: 420px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid #e5e3de;
+}
+
+.adminCheckList label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  padding: 9px 3px;
+  border-bottom: 1px solid #eeede9;
+  font-size: 13px;
+}
+
+.adminCheckList small {
+  color: #85827b;
+  font-size: 11px;
+}
+
+.adminProductCell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.adminProductCell img,
+.adminImageFallback {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  flex: none;
+  background: #e7e3da;
+}
+
+.adminProductImages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.adminProductImages article {
+  background: #fff;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.adminProductImages img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.adminInlineActions {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.adminDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.adminDetailGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.adminDetailGrid>div,
+.adminDetail>div {
+  min-width: 0;
+}
+
+.adminDetailGrid small,
+.adminDetail>div>small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #85827b;
+}
+
+.adminDetailGrid p,
+.adminDetail>div>p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.adminMessage {
+  white-space: pre-line;
+}
+
+.adminOrderItems {
+  border-top: 1px solid #deddd8;
+}
+
+.adminOrderItems article {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #ebe9e4;
+  font-size: 13px;
+}
+
+.adminOrderItems img,
+.adminOrderItems .cartImageFallback {
+  width: 45px;
+  height: 45px;
+  object-fit: cover;
+}
+
+.adminOrderItems small {
+  display: block;
+  color: #77736c;
+  margin-top: 3px;
+}
+
+.adminDetailForms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.adminTimeline {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.adminFiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.adminFiles a {
+  padding: 7px 10px;
+  background: #fff;
+  border: 1px solid #ddd9d0;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+  .adminMediaGrid,
+  .adminGalleryGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .adminDetailGrid,
+  .adminDetailForms {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .adminProductImages {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .adminCard,
+  .adminSubCard {
+    padding: 16px;
+  }
+
+  .adminCardHead {
+    align-items: flex-start;
+  }
+
+  .adminFilters,
+  .adminFormGrid,
+  .adminSeasonGrid,
+  .adminDetailGrid,
+  .adminDetailForms {
+    grid-template-columns: 1fr;
+  }
+
+  .adminFormGrid label.wide,
+  .adminFormGrid .wide,
+  .adminFormActions {
+    grid-column: auto;
+  }
+
+  .adminDataTableHead {
+    display: none;
+  }
+
+  .adminDataTable article {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 14px 4px;
+  }
+
+  .adminDataTable article>span:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .adminMediaGrid,
+  .adminGalleryGrid,
+  .adminProductImages {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .adminInlineActions {
+    flex-wrap: wrap;
+  }
+
+  .adminModalBackdrop {
+    padding: 0;
+  }
+
+  .adminModal {
+    max-height: 100vh;
+    height: 100%;
+  }
+}

@@ -1,0 +1,266 @@
+// NOUVEAU : types métier partagés par les services et routes.
+export type Season = 'printemps' | 'ete' | 'automne' | 'hiver'
+export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'delivered' | 'cancelled'
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded'
+export type DeliveryMethod = 'delivery' | 'pickup'
+export type GalleryPlacement = 'hero' | 'home_preview' | 'gallery' | 'about'
+
+export interface AdminUser {
+  id: number
+  email: string
+  displayName: string
+  isActive: boolean
+  lastLoginAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminUserWithPassword extends AdminUser {
+  passwordHash: string
+}
+
+export interface Category {
+  id: number
+  slug: string
+  labelFr: string
+  labelEn: string | null
+  descriptionFr: string | null
+  descriptionEn: string | null
+  sortOrder: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProductVariant {
+  id: number
+  productId: number
+  code: string
+  labelFr: string
+  labelEn: string | null
+  priceAriary: number
+  stockQuantity: number | null
+  isActive: boolean
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Media {
+  id: number
+  storagePath: string
+  originalFilename: string | null
+  mimeType: string
+  width: number | null
+  height: number | null
+  byteSize: number | null
+  altFr: string | null
+  altEn: string | null
+  captionFr: string | null
+  captionEn: string | null
+  createdBy: number | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProductImage {
+  mediaId: number
+  url: string
+  altFr: string | null
+  altEn: string | null
+  captionFr: string | null
+  captionEn: string | null
+  isPrimary: boolean
+  sortOrder: number
+}
+
+export interface Product {
+  id: number
+  slug: string
+  nameFr: string
+  nameEn: string | null
+  descriptionFr: string | null
+  descriptionEn: string | null
+  isActive: boolean
+  isFeatured: boolean
+  sortOrder: number
+  category: Category
+  variants: ProductVariant[]
+  images: ProductImage[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SiteSettings {
+  id: number
+  shopName: string
+  address: string
+  hoursFr: string | null
+  hoursEn: string | null
+  instagram: string | null
+  facebook: string | null
+  whatsappNumber: string | null
+  currency: string
+  vasePriceAriary: number
+  surMesureMinAriary: number
+  pickupFree: boolean
+  defaultLocale: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Faq {
+  id: number
+  questionFr: string
+  questionEn: string | null
+  answerFr: string
+  answerEn: string | null
+  sortOrder: number
+  isPublished: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ContactOption {
+  id: number
+  labelFr: string
+  labelEn: string | null
+  sortOrder: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ContentPage {
+  id: number
+  slug: string
+  titleFr: string
+  titleEn: string | null
+  bodyFr: string
+  bodyEn: string | null
+  isPublished: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DeliveryNeighborhood {
+  id: number
+  zoneId: number
+  name: string
+  isActive: boolean
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DeliveryZone {
+  id: number
+  slug: string
+  nameFr: string
+  nameEn: string | null
+  feeAriary: number | null
+  isActive: boolean
+  sortOrder: number
+  neighborhoods: DeliveryNeighborhood[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface GalleryImage {
+  id: number
+  placement: GalleryPlacement
+  sortOrder: number
+  isPublished: boolean
+  media: Media
+  createdAt: string
+  updatedAt: string
+}
+
+export interface OrderItem {
+  id: number
+  orderId: number
+  productId: number | null
+  variantId: number | null
+  productName: string
+  variantLabel: string
+  unitPriceAriary: number
+  quantity: number
+  lineTotalAriary: number
+  imagePath: string | null
+}
+
+export interface Order {
+  id: number
+  orderNumber: string
+  status: OrderStatus
+  paymentStatus: PaymentStatus
+  paymentMethod: string | null
+  paymentReference: string | null
+  paidAt: string | null
+  customerFirstName: string
+  customerLastName: string
+  customerEmail: string
+  customerPhone: string
+  recipientFirstName: string
+  recipientLastName: string
+  recipientPhone: string
+  deliveryMethod: DeliveryMethod
+  deliveryZoneId: number | null
+  deliveryNeighborhoodId: number | null
+  deliveryZoneName: string | null
+  deliveryNeighborhoodName: string | null
+  deliveryAddress: string | null
+  postalCode: string | null
+  city: string | null
+  note: string | null
+  subtotalAriary: number
+  deliveryFeeAriary: number | null
+  totalAriary: number
+  items: OrderItem[]
+  statusEvents?: OrderStatusEvent[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface OrderStatusEvent {
+  id: number
+  orderId: number
+  status: OrderStatus
+  note: string | null
+  adminUserId: number | null
+  createdAt: string
+}
+
+export type QuoteStatus = 'new' | 'read' | 'quoted' | 'won' | 'lost' | 'archived'
+
+export interface QuoteFile {
+  id: number
+  quoteRequestId: number
+  storagePath: string
+  originalFilename: string | null
+  mimeType: string
+  byteSize: number | null
+  createdAt: string
+}
+
+export interface QuoteRequest {
+  id: number
+  reference: string
+  status: QuoteStatus
+  customerName: string
+  company: string | null
+  email: string
+  phone: string
+  eventType: string | null
+  eventDate: string | null
+  location: string | null
+  guestCount: number | null
+  budget: string | null
+  services: string[]
+  message: string
+  consent: boolean
+  adminNote: string | null
+  files: QuoteFile[]
+  createdAt: string
+  updatedAt: string
+}
