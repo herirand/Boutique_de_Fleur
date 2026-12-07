@@ -6,6 +6,8 @@ import { authenticate } from '../../lib/auth.js'
 import { BadRequestError, NotFoundError } from '../../lib/app.error.js'
 import {
   idParamSchema,
+  productChoiceKindParamSchema,
+  productChoiceReplaceSchema,
   productCreateSchema,
   productImageInputSchema,
   productImageUpdateSchema,
@@ -13,7 +15,13 @@ import {
   variantInputSchema,
   variantUpdateSchema,
 } from '../../schemas/catalog.js'
-import { getProductBySlug, listProducts } from '../../services/catalog.js'
+import {
+  getProductBySlug,
+  getProductChoiceConfig,
+  listProducts,
+  replaceProductChoices,
+  resetProductChoices,
+} from '../../services/catalog.js'
 
 const variantParamSchema = z.object({
   id: z.coerce.number().int().positive(),
@@ -311,6 +319,34 @@ export const adminProductRoutes: FastifyPluginAsync = async (app) => {
       [id, mediaId],
     )
     if (!row) throw new NotFoundError('Image produit')
+    reply.code(204).send()
+  })
+
+  // NOUVEAU : options Couleur/Forme propres au produit (surcharges + héritage global).
+  app.get('/:id/choices', async (request) => {
+    const { id } = idParamSchema.parse(request.params)
+    await productSlugById(id)
+    return getProductChoiceConfig(id)
+  })
+
+  app.put('/:id/choices/:kind', async (request) => {
+    const { id, kind } = productChoiceKindParamSchema.parse(request.params)
+    const body = productChoiceReplaceSchema.parse(request.body)
+    await productSlugById(id)
+    const options = body.options.map((option, index) => ({
+      labelFr: option.labelFr,
+      labelEn: option.labelEn ?? null,
+      sortOrder: option.sortOrder ?? index,
+      isActive: option.isActive ?? true,
+    }))
+    await replaceProductChoices(id, kind, options)
+    return getProductChoiceConfig(id)
+  })
+
+  app.delete('/:id/choices/:kind', async (request, reply) => {
+    const { id, kind } = productChoiceKindParamSchema.parse(request.params)
+    await productSlugById(id)
+    await resetProductChoices(id, kind)
     reply.code(204).send()
   })
 }

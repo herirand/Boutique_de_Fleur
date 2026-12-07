@@ -38,9 +38,7 @@ export default function Gallery({ go }: { go: (p: Page) => void }) {
               loading="lazy"
               decoding="async"
             />
-            {image.media.captionFr && (
-              <figcaption>{image.media.captionFr}</figcaption>
-            )}
+            {/* MODIFIÉ : légendes/notes supprimées sous les photos. */}
           </figure>
         ))}
       </div>

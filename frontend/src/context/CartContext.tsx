@@ -1,9 +1,14 @@
-// NOUVEAU : panier réel avec variantes et quantités, conservé en mémoire.
+// MODIFIÉ : panier réel avec variantes, choix Couleur/Forme et clé composite.
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 
 export type CartLine = {
   productId: number
   variantId: number
+  // NOUVEAU : choix "Couleur" / "Forme" figés sur la ligne de panier.
+  colorChoice: string
+  shapeChoice: string
+  // NOUVEAU : message carte personnalisé (normalisé, '' = pas de carte).
+  cardMessage: string
   name: string
   detail: string
   priceAriary: number
@@ -12,15 +17,37 @@ export type CartLine = {
   stockQuantity: number | null
 }
 
-export type NewCartLine = Omit<CartLine, 'quantity'>
+// NOUVEAU : à l'ajout, les choix sont optionnels (fiche produit sans sélecteurs) — défaut "".
+// MODIFIÉ : inclut cardMessage optionnel (défaut "") pour distinguer les lignes par message.
+export type NewCartLine = Omit<
+  CartLine,
+  'quantity' | 'colorChoice' | 'shapeChoice' | 'cardMessage'
+> & {
+  colorChoice?: string
+  shapeChoice?: string
+  cardMessage?: string
+}
+
+// NOUVEAU : identifiant d'une ligne — variante + couleur + forme (deux couleurs = deux lignes).
+// MODIFIÉ : clé toujours composite (string) — plus de match par variante seule.
+export type CartLineKey = string
+
+// NOUVEAU : helper de clé composite pour fusionner / retirer / mettre à jour une ligne.
+// MODIFIÉ : inclut le message carte normalisé pour séparer les lignes par message.
+export function lineKey(
+  line: Pick<CartLine, 'variantId' | 'colorChoice' | 'shapeChoice' | 'cardMessage'>,
+): string {
+  return `${line.variantId}::${line.colorChoice}::${line.shapeChoice}::${line.cardMessage}`
+}
 
 type CartContextValue = {
   items: CartLine[]
   count: number
   subtotal: number
   addItem: (item: NewCartLine, quantity: number) => void
-  setQuantity: (variantId: number, quantity: number) => void
-  removeItem: (variantId: number) => void
+  // MODIFIÉ : setQuantity / removeItem attendent lineKey(line) — jamais un variantId nu.
+  setQuantity: (key: CartLineKey, quantity: number) => void
+  removeItem: (key: CartLineKey) => void
   clear: () => void
 }
 
@@ -36,31 +63,41 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartLine[]>([])
 
   const addItem = (item: NewCartLine, quantity: number) => {
+    // NOUVEAU : normalisation des choix absents (fiche produit) vers "".
+    // MODIFIÉ : normalise aussi le message carte (trim, défaut "") pour fusion par message.
+    const normalized = {
+      ...item,
+      colorChoice: item.colorChoice ?? '',
+      shapeChoice: item.shapeChoice ?? '',
+      cardMessage: item.cardMessage?.trim() ?? '',
+    }
     setItems((current) => {
-      const existing = current.find((line) => line.variantId === item.variantId)
+      const key = lineKey(normalized)
+      const existing = current.find((line) => lineKey(line) === key)
       if (existing) {
         return current.map((line) =>
-          line.variantId === item.variantId
-            ? { ...line, quantity: capQuantity(item, line.quantity + quantity) }
+          lineKey(line) === key
+            ? { ...line, quantity: capQuantity(normalized, line.quantity + quantity) }
             : line,
         )
       }
-      return [...current, { ...item, quantity: capQuantity(item, quantity) }]
+      return [...current, { ...normalized, quantity: capQuantity(normalized, quantity) }]
     })
   }
 
-  const setQuantity = (variantId: number, quantity: number) => {
+  // MODIFIÉ : matching strictement par clé composite (variante + couleur + forme).
+  const setQuantity = (key: CartLineKey, quantity: number) => {
     setItems((current) =>
       current.map((line) =>
-        line.variantId === variantId
+        lineKey(line) === key
           ? { ...line, quantity: capQuantity(line, quantity) }
           : line,
       ),
     )
   }
 
-  const removeItem = (variantId: number) => {
-    setItems((current) => current.filter((line) => line.variantId !== variantId))
+  const removeItem = (key: CartLineKey) => {
+    setItems((current) => current.filter((line) => lineKey(line) !== key))
   }
 
   const clear = () => setItems([])

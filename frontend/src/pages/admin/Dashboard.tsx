@@ -38,11 +38,6 @@ export function Dashboard({ openTab }: { openTab: (tab: string) => void }) {
           <strong>{quotes.items.length}</strong>
           <small>{newQuotes.length} nouvelles demandes</small>
         </article>
-        <article>
-          <span>Saison</span>
-          <strong>{data.seasonal.length}</strong>
-          <small>produits en avant</small>
-        </article>
       </div>
 
       <section className="adminCard">

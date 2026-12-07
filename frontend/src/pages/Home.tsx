@@ -4,7 +4,6 @@ import type { Page } from "@/types"
 import type { ApiProduct } from "@/api/types"
 import type { NewCartLine } from "@/context/CartContext"
 import { useShop } from "@/context/ShopContext"
-import { seasonLabels, seasonNotes } from "@/data/seasons"
 import { mediaUrl } from "@/lib/media"
 import Arrow from "@/components/Arrow"
 import FAQ from "@/components/FAQ"
@@ -167,7 +166,6 @@ export default function Home({
       : data.gallery.gallery
   const newsPhoto =
     data.gallery.home_preview[2] ?? data.gallery.hero[1] ?? homePreview[0]
-  const activeSeason = data.season
 
   return (
     <div className="homePage" ref={rootRef}>
@@ -198,10 +196,10 @@ export default function Home({
           </p>
           <h1 className="homeReveal">
             <span className="block">Des fleurs pour</span>
-            <span className="block">les moments qui comptent.</span>
+            <span className="block">embellir votre quotidien.</span>
           </h1>
           <p className="heroDescriptionEdited">
-            Des compositions singulières, sublimées par nosanthuriums.
+            Des compositions singulières, sublimées par nos anthuriums.
           </p>
           <div className="actions">
             <a className="button pale" href="#boutique">
@@ -236,6 +234,8 @@ export default function Home({
                 index={index}
                 add={add}
                 onOpen={openDetail}
+                // MODIFIÉ : cartes bouquet de l'accueil sans description/notes
+                showDescription={false}
                 key={product.id}
               />
             ))}
@@ -284,14 +284,14 @@ export default function Home({
           </div>
         </section>
 
-        {/* MODIFIÉ : bande Nouveautés — une seule grande carte éditoriale, sans achat */}
+        {/* MODIFIÉ : bande Actualité — une seule grande carte éditoriale, sans achat */}
         <section className="news" id="nouveautes">
           <div className="sectionIntro newsIntro">
-            <p className="eyebrow">Nouveautés · {seasonLabels[activeSeason]}</p>
-            <h2 className="homeReveal">Les fleurs de la saison</h2>
-            <p>{seasonNotes[activeSeason]}</p>
+            <p className="eyebrow">Actualité</p>
+            <h2 className="homeReveal">Marché, ateliers, événements,
+              retrouvez toute notre actualité</h2>
             <button className="button dark" onClick={() => go("nouveautes")}>
-              Voir toutes les nouveautés <Arrow />
+              Voir toute l’actualité <Arrow />
             </button>
           </div>
           {/* MODIFIÉ : une grande carte cliquable remplace les deux planches produits */}
@@ -299,7 +299,7 @@ export default function Home({
             type="button"
             className="newsFeature"
             onClick={() => go("nouveautes")}
-            aria-label="Voir toutes les nouveautés"
+            aria-label="Voir toute l’actualité"
           >
             {newsPhoto && (
               <img

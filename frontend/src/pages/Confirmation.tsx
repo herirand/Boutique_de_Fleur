@@ -111,6 +111,24 @@ export default function Confirmation({
         <span>Total</span>
         <strong>{formatPrice(current.totalAriary)}</strong>
       </div>
+      {/* NOUVEAU : articles de la commande avec choix Couleur / Forme si présents. */}
+      {current.items.length > 0 && (
+        <div className="orderItems">
+          {current.items.map((item) => (
+            <div key={item.id} className="orderItem">
+              <strong>{item.productName}</strong>
+              <small>
+                {item.variantLabel}
+                {item.colorChoice ? ` · ${item.colorChoice}` : ""}
+                {item.shapeChoice ? ` · ${item.shapeChoice}` : ""}
+                {` · ${item.quantity} × ${formatPrice(item.unitPriceAriary)}`}
+              </small>
+              {/* NOUVEAU : message de carte associé à l'article. */}
+              {item.cardMessage && <small className="orderItemCard">Carte : « {item.cardMessage} »</small>}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="actions">
         <button className="button dark" onClick={() => go("home")}>
           Retourner à la boutique

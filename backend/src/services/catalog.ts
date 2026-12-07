@@ -1,5 +1,11 @@
 // NOUVEAU : lectures publiques et admin du catalogue, du contenu et de la livraison.
-import { query, queryOne } from '../db/query.js'
+import {
+  query,
+  queryOne,
+  queryWithClient,
+  withTransaction,
+  type Queryable,
+} from '../db/query.js'
 import type {
   Category,
   ContactOption,
@@ -10,6 +16,13 @@ import type {
   GalleryImage,
   GalleryPlacement,
   Product,
+  ProductChoiceConfig,
+  ProductChoiceEntry,
+  ProductChoiceKind,
+  ProductChoiceOption,
+  ProductChoiceValue,
+  ProductChoiceValues,
+  ProductChoiceWriteInput,
   ProductImage,
   ProductVariant,
   Season,
@@ -59,11 +72,191 @@ const categorySelect = `
 export async function getSettings(): Promise<SiteSettings | null> {
   return queryOne<SiteSettings>(
     `SELECT id, shop_name, address, hours_fr, hours_en, instagram, facebook,
-            whatsapp_number, currency, vase_price_ariary, sur_mesure_min_ariary,
+            whatsapp_number, email, currency, vase_price_ariary, sur_mesure_min_ariary,
             pickup_free, default_locale, created_at, updated_at
      FROM site_settings
      WHERE id = 1`,
   )
+}
+
+// NOUVEAU : options actives "Couleur" / "Forme" des cartes produit.
+export async function listChoiceOptions(activeOnly = true): Promise<ProductChoiceOption[]> {
+  return query<ProductChoiceOption>(
+    `SELECT id, kind, label_fr, label_en, sort_order, is_active, created_at, updated_at
+     FROM product_choice_options
+     ${activeOnly ? 'WHERE is_active = true' : ''}
+     ORDER BY kind, sort_order, label_fr`,
+  )
+}
+
+const productChoiceSelect = `
+  id, product_id, kind, label_fr, label_en, sort_order, is_active, created_at, updated_at
+`
+
+async function loadGlobalChoiceOptions(db?: Queryable): Promise<ProductChoiceOption[]> {
+  const text = `SELECT id, kind, label_fr, label_en, sort_order, is_active, created_at, updated_at
+                FROM product_choice_options
+                WHERE is_active = true
+                ORDER BY kind, sort_order, label_fr`
+  return db
+    ? queryWithClient<ProductChoiceOption>(db, text)
+    : query<ProductChoiceOption>(text)
+}
+
+function toChoiceValue(option: ProductChoiceOption | ProductChoiceEntry): ProductChoiceValue {
+  return {
+    id: option.id,
+    labelFr: option.labelFr,
+    labelEn: option.labelEn,
+    sortOrder: option.sortOrder,
+    isActive: option.isActive,
+  }
+}
+
+// NOUVEAU : options effectives de plusieurs produits en une requête (batch).
+// Un type sans surcharge hérite des globales ; un type surchargé utilise ses lignes actives.
+export async function loadProductChoices(
+  productIds: number[],
+  db?: Queryable,
+): Promise<Map<number, ProductChoiceValues>> {
+  const map = new Map<number, ProductChoiceValues>()
+  const uniqueIds = [...new Set(productIds)]
+  if (uniqueIds.length === 0) return map
+
+  const overridesText = `SELECT ${productChoiceSelect}
+                         FROM product_choices
+                         WHERE product_id = ANY($1::bigint[])
+                         ORDER BY product_id, kind, sort_order, label_fr`
+  const [overrideRows, globalOptions] = await Promise.all([
+    db
+      ? queryWithClient<ProductChoiceEntry>(db, overridesText, [uniqueIds])
+      : query<ProductChoiceEntry>(overridesText, [uniqueIds]),
+    loadGlobalChoiceOptions(db),
+  ])
+
+  const globalColors = globalOptions
+    .filter((option) => option.kind === 'color')
+    .map((option) => option.labelFr)
+  const globalShapes = globalOptions
+    .filter((option) => option.kind === 'shape')
+    .map((option) => option.labelFr)
+
+  const overridesByProduct = new Map<number, ProductChoiceEntry[]>()
+  for (const row of overrideRows) {
+    const list = overridesByProduct.get(row.productId) ?? []
+    list.push(row)
+    overridesByProduct.set(row.productId, list)
+  }
+
+  for (const productId of uniqueIds) {
+    const rows = overridesByProduct.get(productId) ?? []
+    const hasColor = rows.some((row) => row.kind === 'color')
+    const hasShape = rows.some((row) => row.kind === 'shape')
+    map.set(productId, {
+      colors: hasColor
+        ? rows
+            .filter((row) => row.kind === 'color' && row.isActive)
+            .map((row) => row.labelFr)
+        : globalColors,
+      shapes: hasShape
+        ? rows
+            .filter((row) => row.kind === 'shape' && row.isActive)
+            .map((row) => row.labelFr)
+        : globalShapes,
+    })
+  }
+
+  return map
+}
+
+// NOUVEAU : état complet des options d'un produit pour l'écran d'administration.
+export async function getProductChoiceConfig(productId: number): Promise<ProductChoiceConfig> {
+  const [overrideRows, globalOptions] = await Promise.all([
+    query<ProductChoiceEntry>(
+      `SELECT ${productChoiceSelect}
+       FROM product_choices
+       WHERE product_id = $1
+       ORDER BY kind, sort_order, label_fr`,
+      [productId],
+    ),
+    loadGlobalChoiceOptions(),
+  ])
+
+  const build = (kind: ProductChoiceKind) => {
+    const rows = overrideRows.filter((row) => row.kind === kind)
+    if (rows.length > 0) {
+      return {
+        inherited: false,
+        values: rows.filter((row) => row.isActive).map(toChoiceValue),
+      }
+    }
+    return {
+      inherited: true,
+      values: globalOptions.filter((option) => option.kind === kind).map(toChoiceValue),
+    }
+  }
+
+  const colors = build('color')
+  const shapes = build('shape')
+
+  return {
+    colors: colors.values,
+    shapes: shapes.values,
+    inherited: { colors: colors.inherited, shapes: shapes.inherited },
+  }
+}
+
+// NOUVEAU : remplace en une transaction les options d'un produit pour un type.
+// Les libellés absents sont désactivés (jamais supprimés) pour conserver l'historique.
+export async function replaceProductChoices(
+  productId: number,
+  kind: ProductChoiceKind,
+  options: ProductChoiceWriteInput[],
+): Promise<void> {
+  await withTransaction(async (client) => {
+    for (const [index, option] of options.entries()) {
+      await queryWithClient(
+        client,
+        `INSERT INTO product_choices (
+          product_id, kind, label_fr, label_en, sort_order, is_active
+        ) VALUES ($1, $2, $3, $4, $5, $6)
+        ON CONFLICT (product_id, kind, label_fr)
+        DO UPDATE SET
+          label_en = EXCLUDED.label_en,
+          sort_order = EXCLUDED.sort_order,
+          is_active = EXCLUDED.is_active`,
+        [
+          productId,
+          kind,
+          option.labelFr,
+          option.labelEn,
+          option.sortOrder ?? index,
+          option.isActive,
+        ],
+      )
+    }
+
+    const activeLabels = options
+      .filter((option) => option.isActive)
+      .map((option) => option.labelFr)
+    await queryWithClient(
+      client,
+      `UPDATE product_choices SET is_active = false
+       WHERE product_id = $1 AND kind = $2 AND label_fr <> ALL($3::text[])`,
+      [productId, kind, activeLabels],
+    )
+  })
+}
+
+// NOUVEAU : supprime les surcharges d'un type → le produit ré-hérite des globales.
+export async function resetProductChoices(
+  productId: number,
+  kind: ProductChoiceKind,
+): Promise<void> {
+  await query(`DELETE FROM product_choices WHERE product_id = $1 AND kind = $2`, [
+    productId,
+    kind,
+  ])
 }
 
 export async function listCategories(activeOnly = true): Promise<Category[]> {
@@ -190,7 +383,12 @@ export async function listProducts(options: ProductListOptions = {}): Promise<Pr
   )
 
   const ids = rows.map((row) => row.id)
-  const [variants, images] = await Promise.all([loadVariants(ids), loadImages(ids)])
+  // NOUVEAU : chargement batch des options Couleur/Forme de chaque produit.
+  const [variants, images, choices] = await Promise.all([
+    loadVariants(ids),
+    loadImages(ids),
+    loadProductChoices(ids),
+  ])
 
   return rows.map((row) => ({
     id: row.id,
@@ -216,6 +414,8 @@ export async function listProducts(options: ProductListOptions = {}): Promise<Pr
     },
     variants: (variants.get(row.id) ?? []).filter((variant) => !activeOnly || variant.isActive),
     images: images.get(row.id) ?? [],
+    // NOUVEAU : options effectives déjà résolues côté backend.
+    choices: choices.get(row.id) ?? { colors: [], shapes: [] },
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }))

@@ -87,6 +87,8 @@ export interface Product {
   category: Category
   variants: ProductVariant[]
   images: ProductImage[]
+  // NOUVEAU : options effectives (surcharges produit ou héritage global).
+  choices: ProductChoiceValues
   createdAt: string
   updatedAt: string
 }
@@ -100,6 +102,7 @@ export interface SiteSettings {
   instagram: string | null
   facebook: string | null
   whatsappNumber: string | null
+  email: string | null
   currency: string
   vasePriceAriary: number
   surMesureMinAriary: number
@@ -176,6 +179,63 @@ export interface GalleryImage {
   updatedAt: string
 }
 
+// NOUVEAU : option de personnalisation "Couleur" ou "Forme" d'une carte produit.
+export type ProductChoiceKind = 'color' | 'shape'
+
+export interface ProductChoiceOption {
+  id: number
+  kind: ProductChoiceKind
+  labelFr: string
+  labelEn: string | null
+  sortOrder: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+// NOUVEAU : options effectives exposées sur un produit (labels actifs, ordonnés).
+export interface ProductChoiceValues {
+  colors: string[]
+  shapes: string[]
+}
+
+// NOUVEAU : ligne d'option propre à un produit (surcharge).
+export interface ProductChoiceEntry {
+  id: number
+  productId: number
+  kind: ProductChoiceKind
+  labelFr: string
+  labelEn: string | null
+  sortOrder: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+// NOUVEAU : option effective renvoyée à l'admin (id null = issue des globales).
+export interface ProductChoiceValue {
+  id: number | null
+  labelFr: string
+  labelEn: string | null
+  sortOrder: number
+  isActive: boolean
+}
+
+// NOUVEAU : état des options d'un produit pour l'écran d'administration.
+export interface ProductChoiceConfig {
+  colors: ProductChoiceValue[]
+  shapes: ProductChoiceValue[]
+  inherited: { colors: boolean; shapes: boolean }
+}
+
+// NOUVEAU : entrée normalisée pour remplacer les options d'un produit.
+export interface ProductChoiceWriteInput {
+  labelFr: string
+  labelEn: string | null
+  sortOrder: number
+  isActive: boolean
+}
+
 export interface OrderItem {
   id: number
   orderId: number
@@ -187,6 +247,11 @@ export interface OrderItem {
   quantity: number
   lineTotalAriary: number
   imagePath: string | null
+  // MODIFIÉ : choix "Couleur" / "Forme" saisis sur la fiche produit.
+  colorChoice: string | null
+  shapeChoice: string | null
+  // NOUVEAU : message de carte personnalisée (bouquets uniquement, 300 caractères max).
+  cardMessage: string | null
 }
 
 export interface Order {

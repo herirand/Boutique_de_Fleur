@@ -25,6 +25,7 @@ export const adminSettingsRoutes: FastifyPluginAsync = async (app) => {
       ['instagram', 'instagram'],
       ['facebook', 'facebook'],
       ['whatsappNumber', 'whatsapp_number'],
+      ['email', 'email'],
       ['currency', 'currency'],
       ['vasePriceAriary', 'vase_price_ariary'],
       ['surMesureMinAriary', 'sur_mesure_min_ariary'],

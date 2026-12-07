@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react"
 import type { ApiDeliveryMethod, ApiOrder } from "@/api/types"
 import type { Page } from "@/types"
-import { useCart } from "@/context/CartContext"
+import { lineKey, useCart } from "@/context/CartContext"
 import { useShop } from "@/context/ShopContext"
 import { formatPrice } from "@/data/format"
 import { apiErrorMessage, apiFetch } from "@/lib/api"
@@ -127,6 +127,11 @@ export default function Checkout({
           items: items.map((line) => ({
             variantId: line.variantId,
             quantity: line.quantity,
+            // NOUVEAU : choix Couleur / Forme transmis au backend (optionnels).
+            colorChoice: line.colorChoice || undefined,
+            shapeChoice: line.shapeChoice || undefined,
+            // NOUVEAU : message carte transmis au backend (optionnel).
+            cardMessage: line.cardMessage || undefined,
           })),
           paymentMethod: form.paymentMethod,
         },
@@ -346,7 +351,8 @@ export default function Checkout({
         <aside className="summary">
           <h2>Votre sélection</h2>
           {items.map((line) => (
-            <div className="cartLine" key={line.variantId}>
+            // NOUVEAU : clé composite pour distinguer deux lignes même variante.
+            <div className="cartLine" key={lineKey(line)}>
               {line.image ? (
                 <img src={line.image} alt="" />
               ) : (
@@ -355,10 +361,20 @@ export default function Checkout({
               <div>
                 <h3>{line.name}</h3>
                 <small>{line.detail}</small>
+                {/* NOUVEAU : choix Couleur / Forme de la ligne, sous le détail. */}
+                {(line.colorChoice || line.shapeChoice) && (
+                  <small className="cartChoices">
+                    {[line.colorChoice, line.shapeChoice]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                )}
+                {/* NOUVEAU : message de carte associé à cette ligne. */}
+                {line.cardMessage && <small className="cartCardMessage">Carte : « {line.cardMessage} »</small>}
                 <div className="qty">
                   <button
                     type="button"
-                    onClick={() => setQuantity(line.variantId, line.quantity - 1)}
+                    onClick={() => setQuantity(lineKey(line), line.quantity - 1)}
                     aria-label="Diminuer la quantité"
                   >
                     −
@@ -366,7 +382,7 @@ export default function Checkout({
                   <span>{line.quantity}</span>
                   <button
                     type="button"
-                    onClick={() => setQuantity(line.variantId, line.quantity + 1)}
+                    onClick={() => setQuantity(lineKey(line), line.quantity + 1)}
                     aria-label="Augmenter la quantité"
                   >
                     +
@@ -377,7 +393,8 @@ export default function Checkout({
               <button
                 type="button"
                 className="remove"
-                onClick={() => removeItem(line.variantId)}
+                // NOUVEAU : retrait par clé composite (pas par variante seule).
+                onClick={() => removeItem(lineKey(line))}
               >
                 Retirer
               </button>

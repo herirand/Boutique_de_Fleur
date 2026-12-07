@@ -126,6 +126,18 @@
   overflow-wrap: anywhere;
 }
 
+/* NOUVEAU : tableau compact à 3 colonnes pour les options Couleur/Forme. */
+.adminDataTable.adminChoiceTable .adminDataTableHead,
+.adminDataTable.adminChoiceTable article {
+  grid-template-columns: minmax(140px, 1fr) 80px minmax(180px, auto);
+}
+
+.adminRowActions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
 .adminSubline {
   display: block;
   color: #85827b;
@@ -351,12 +363,6 @@
   justify-self: start;
 }
 
-.adminSeasonGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-
 .adminCheckList {
   max-height: 420px;
   overflow: auto;
@@ -545,7 +551,6 @@
 
   .adminFilters,
   .adminFormGrid,
-  .adminSeasonGrid,
   .adminDetailGrid,
   .adminDetailForms {
     grid-template-columns: 1fr;

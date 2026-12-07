@@ -266,7 +266,14 @@ export function OrdersPanel() {
                       {item.productName}
                       <small>
                         {item.variantLabel} · {item.quantity} × {adminMoney(item.unitPriceAriary)}
+                        {/* NOUVEAU : choix Couleur / Forme de l'article de commande. */}
+                        {(item.colorChoice || item.shapeChoice) &&
+                          ` · ${[item.colorChoice, item.shapeChoice]
+                            .filter(Boolean)
+                            .join(" · ")}`}
                       </small>
+                      {/* NOUVEAU : message de carte associé à l'article. */}
+                      {item.cardMessage && <small className="adminOrderCard">Carte : « {item.cardMessage} »</small>}
                     </span>
                     <b>{adminMoney(item.lineTotalAriary)}</b>
                   </article>

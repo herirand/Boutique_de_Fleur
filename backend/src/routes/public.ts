@@ -9,6 +9,7 @@ import {
   getProductBySlug,
   getSettings,
   listCategories,
+  listChoiceOptions,
   listContactOptions,
   listDeliveryZones,
   listFaqs,
@@ -105,19 +106,44 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
 
   app.get('/bootstrap', { schema: { tags: ['public'] } }, async () => {
     const season = currentSeason()
-    const [settings, categories, products, gallery, faqs, contact, delivery, seasonal] =
-      await Promise.all([
-        getSettings(),
-        listCategories(true),
-        listProducts({ activeOnly: true, limit: 200 }),
-        listGallery(true),
-        listFaqs(true),
-        listContactOptions(true),
-        listDeliveryZones(true),
-        listSeasonalProducts(season),
-      ])
+    const [
+      settings,
+      categories,
+      products,
+      gallery,
+      faqs,
+      contact,
+      delivery,
+      seasonal,
+      // NOUVEAU : options "Couleur" / "Forme" exposées au storefront.
+      choiceOptions,
+    ] = await Promise.all([
+      getSettings(),
+      listCategories(true),
+      listProducts({ activeOnly: true, limit: 200 }),
+      listGallery(true),
+      listFaqs(true),
+      listContactOptions(true),
+      listDeliveryZones(true),
+      listSeasonalProducts(season),
+      listChoiceOptions(true),
+    ])
 
     if (!settings) throw new NotFoundError('Réglages')
-    return { settings, categories, products, gallery, faqs, contact, delivery, season, seasonal }
+    return {
+      settings,
+      categories,
+      products,
+      gallery,
+      faqs,
+      contact,
+      delivery,
+      season,
+      seasonal,
+      productChoices: {
+        colors: choiceOptions.filter((option) => option.kind === 'color'),
+        shapes: choiceOptions.filter((option) => option.kind === 'shape'),
+      },
+    }
   })
 }

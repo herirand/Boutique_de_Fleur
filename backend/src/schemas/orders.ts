@@ -45,6 +45,11 @@ export const orderCreateSchema = z.object({
       z.object({
         variantId: z.coerce.number().int().positive(),
         quantity: z.coerce.number().int().min(1).max(20),
+        // NOUVEAU : choix "Couleur" / "Forme" optionnels saisis sur la fiche produit.
+        colorChoice: z.string().trim().max(200).optional(),
+        shapeChoice: z.string().trim().max(200).optional(),
+        // NOUVEAU : message de carte personnalisée optionnel (bouquets, 300 caractères max).
+        cardMessage: z.string().trim().max(300).optional(),
       }),
     )
     .min(1)

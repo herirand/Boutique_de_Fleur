@@ -565,6 +565,26 @@ async function main() {
       )
     }
 
+    // NOUVEAU : options "Couleur" / "Forme" des cartes produit (idempotent).
+    const choiceOptions: Array<{ kind: 'color' | 'shape'; labelFr: string; sortOrder: number }> = [
+      { kind: 'color', labelFr: 'Chaudes (ocre / jaune / orange)', sortOrder: 1 },
+      { kind: 'color', labelFr: 'Froides (violet / bleu)', sortOrder: 2 },
+      { kind: 'color', labelFr: 'Mélangées (chaud et froid)', sortOrder: 3 },
+      { kind: 'color', labelFr: 'Neutres (rose / blanc)', sortOrder: 4 },
+      { kind: 'shape', labelFr: 'Rond', sortOrder: 1 },
+      { kind: 'shape', labelFr: 'Structuré', sortOrder: 2 },
+      { kind: 'shape', labelFr: 'Piqué sur mousse', sortOrder: 3 },
+    ]
+    for (const option of choiceOptions) {
+      await queryWithClient(
+        client,
+        `INSERT INTO product_choice_options (kind, label_fr, sort_order, is_active)
+         VALUES ($1, $2, $3, true)
+         ON CONFLICT (kind, label_fr) DO NOTHING`,
+        [option.kind, option.labelFr, option.sortOrder],
+      )
+    }
+
     if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD) {
       console.log('********************************************************************************')
       console.log(env.ADMIN_PASSWORD)

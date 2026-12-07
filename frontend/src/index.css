@@ -211,6 +211,11 @@ footer button {
 
 .menuButton {
   display: none;
+@media (max-width: 768px) {
+  .menuButton {
+    display: block;
+  }
+}
 }
 
 .selectedBold {
@@ -1031,6 +1036,15 @@ textarea:focus {
 
 footer {
   background: var(--color-coal);
+@media (max-width: 640px) {
+  footer {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  footer>div {
+    grid-column: 1 / -1;
+  }
+}
   color: #d9d7d0;
   padding: 80px 5vw 25px;
   display: grid;
@@ -1124,6 +1138,20 @@ footer>small {
 }
 
 .editorialHead>p:last-child {
+@media (max-width: 768px) {
+  .contactGrid {
+    grid-template-columns: 1fr;
+    padding: 40px 20px;
+  }
+  .contactGrid aside h3 {
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  .contactGrid aside p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
   align-self: end;
   line-height: 1.8;
   max-width: 500px;

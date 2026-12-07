@@ -90,17 +90,6 @@ export default function Products({
 
   return (
     <main className="produitsPage">
-      <section className="shopSection !bg-[#eee8dc] md:!px-[3.25vw] md:!pt-28 md:!pb-16">
-        <div className="sectionIntro !mb-16">
-          <p className="eyebrow">La boutique</p>
-          <h2>Produits</h2>
-          <p>
-            Compositions libres, tiges rares et plantes vivantes, préparées à
-            l’atelier. Pour une pièce unique dessinée avec nous, remplissez le
-            formulaire « Sur mesure » dans la rubrique Bouquets.
-          </p>
-        </div>
-      </section>
 
       <section
         className="shopSection shopAnchor !bg-[#eee8dc] md:!px-[3.25vw] md:!pt-14 md:!pb-14"
@@ -138,9 +127,10 @@ export default function Products({
           <form className="surMesureForm" onSubmit={submitSurMesure}>
             <h3>Commande spéciale</h3>
             <p>
-              Recréée ensemble selon vos envies, à partir de{" "}
-              {formatPrice(data.settings.surMesureMinAriary)}. Décrivez votre idée,
-              nous revenons vers vous avec un devis.
+              Vous avez des envies, une fleur préférée, vous souhaitez ajouter une orchidée ?
+              Décrivez votre idée, et nous ferons en sorte de surprendre votre être cher.
+              Bouquet à partir de {" "}
+              {formatPrice(data.settings.surMesureMinAriary)}.
             </p>
             <div className="fieldGrid">
               <label>

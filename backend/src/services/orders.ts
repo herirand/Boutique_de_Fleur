@@ -2,6 +2,7 @@
 import type { PoolClient } from 'pg'
 import { query, queryOne, queryOneWithClient, queryWithClient, withTransaction } from '../db/query.js'
 import { BadRequestError, ConflictError, NotFoundError } from '../lib/app.error.js'
+import { loadProductChoices } from './catalog.js'
 import type { Order, OrderItem, OrderStatusEvent } from '../types/domain.js'
 import type {
   OrderCreateInput,
@@ -21,6 +22,8 @@ interface VariantForOrder {
   productActive: boolean
   variantLabel: string
   imagePath: string | null
+  // NOUVEAU : slug de catégorie pour autoriser la carte personnalisée (bouquets).
+  categorySlug: string
 }
 
 interface OrderRow {
@@ -58,8 +61,10 @@ async function loadOrderItems(orderIds: number[], db?: Db): Promise<Map<number, 
   const map = new Map<number, OrderItem[]>()
   if (orderIds.length === 0) return map
 
+  // MODIFIÉ : les choix "Couleur" / "Forme" et le message de carte sont lus avec la ligne de commande.
   const text = `SELECT id, order_id, product_id, variant_id, product_name, variant_label,
-                       unit_price_ariary, quantity, line_total_ariary, image_path
+                       unit_price_ariary, quantity, line_total_ariary, image_path,
+                       color_choice, shape_choice, card_message
                 FROM order_items
                 WHERE order_id = ANY($1::bigint[])
                 ORDER BY order_id, id`
@@ -222,6 +227,7 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
       `SELECT v.id AS variant_id, v.product_id, v.price_ariary, v.is_active,
               v.label_fr AS variant_label,
               p.name_fr AS product_name, p.is_active AS product_active,
+              c.slug AS category_slug,
               (
                 SELECT m.storage_path
                 FROM product_images pi
@@ -232,6 +238,7 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
               ) AS image_path
        FROM product_variants v
        JOIN products p ON p.id = v.product_id
+       JOIN categories c ON c.id = p.category_id
        WHERE v.id = ANY($1::bigint[])`,
       [variantIds],
     )
@@ -240,10 +247,44 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
     const preparedItems: Array<OrderItem & { variantId: number }> = []
     let subtotal = 0
 
+    // NOUVEAU : options effectives des produits concernés (surcharges ou globales).
+    const productIds = [...new Set(variantRows.map((variant) => variant.productId))]
+    const productChoices = await loadProductChoices(productIds, client)
+
     for (const requested of input.items) {
       const variant = variants.get(requested.variantId)
       if (!variant || !variant.isActive || !variant.productActive) {
         throw new BadRequestError(`Produit ou variante indisponible : ${requested.variantId}`, 'VARIANT_UNAVAILABLE')
+      }
+
+      // NOUVEAU : le choix doit appartenir aux options actives du produit.
+      const allowedChoices = productChoices.get(variant.productId)
+      if (
+        requested.colorChoice &&
+        !(allowedChoices?.colors ?? []).includes(requested.colorChoice)
+      ) {
+        throw new BadRequestError(
+          `Couleur non disponible pour ${variant.productName}`,
+          'INVALID_PRODUCT_CHOICE',
+        )
+      }
+      if (
+        requested.shapeChoice &&
+        !(allowedChoices?.shapes ?? []).includes(requested.shapeChoice)
+      ) {
+        throw new BadRequestError(
+          `Forme non disponible pour ${variant.productName}`,
+          'INVALID_PRODUCT_CHOICE',
+        )
+      }
+
+      // NOUVEAU : carte personnalisée réservée aux produits de la catégorie "bouquets".
+      const cardMessage = requested.cardMessage?.trim() ? requested.cardMessage.trim() : null
+      if (cardMessage && variant.categorySlug !== 'bouquets') {
+        throw new BadRequestError(
+          'La carte personnalisée est réservée aux bouquets.',
+          'CARD_NOT_AVAILABLE',
+        )
       }
 
       const stockUpdate = await queryWithClient<{ id: number }>(
@@ -271,6 +312,11 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
         quantity: requested.quantity,
         lineTotalAriary: lineTotal,
         imagePath: variant.imagePath,
+        // NOUVEAU : choix "Couleur" / "Forme" transmis depuis le formulaire (null si absent).
+        colorChoice: requested.colorChoice ?? null,
+        shapeChoice: requested.shapeChoice ?? null,
+        // NOUVEAU : message de carte normalisé (null si absent ou vide).
+        cardMessage,
       })
     }
 
@@ -372,10 +418,12 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
         client,
         `INSERT INTO order_items (
           order_id, product_id, variant_id, product_name, variant_label,
-          unit_price_ariary, quantity, line_total_ariary, image_path
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          unit_price_ariary, quantity, line_total_ariary, image_path,
+          color_choice, shape_choice, card_message
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         RETURNING id, order_id, product_id, variant_id, product_name, variant_label,
-                  unit_price_ariary, quantity, line_total_ariary, image_path`,
+                  unit_price_ariary, quantity, line_total_ariary, image_path,
+                  color_choice, shape_choice, card_message`,
         [
           order.id,
           item.productId,
@@ -386,6 +434,9 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
           item.quantity,
           item.lineTotalAriary,
           item.imagePath,
+          item.colorChoice,
+          item.shapeChoice,
+          item.cardMessage,
         ],
       )
       if (inserted) insertedItems.push(inserted)

@@ -8,7 +8,6 @@ import { CategoryPanel, ContentPagesPanel, ContactOptionsPanel, FaqPanel } from 
 import { MediaPanel } from './admin/MediaPanel'
 import { GalleryPanel } from './admin/GalleryPanel'
 import { DeliveryPanel } from './admin/DeliveryPanel'
-import { SeasonalPanel } from './admin/SeasonalPanel'
 import { OrdersPanel } from './admin/OrdersPanel'
 import { QuotesPanel } from './admin/QuotesPanel'
 import { SettingsPanel } from './admin/SettingsPanel'
@@ -24,7 +23,6 @@ const tabs = [
   'Contact',
   'Pages',
   'Livraison',
-  'Saisonnalité',
   'Commandes',
   'Devis',
   'Réglages',
@@ -102,7 +100,6 @@ export default function Admin({ go }: { go: (p: Page) => void }) {
         {tab === 'Contact' && <ContactOptionsPanel />}
         {tab === 'Pages' && <ContentPagesPanel />}
         {tab === 'Livraison' && <DeliveryPanel />}
-        {tab === 'Saisonnalité' && <SeasonalPanel />}
         {tab === 'Commandes' && <OrdersPanel />}
         {tab === 'Devis' && <QuotesPanel />}
         {tab === 'Réglages' && <SettingsPanel />}

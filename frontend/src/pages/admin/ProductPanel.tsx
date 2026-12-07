@@ -1,6 +1,15 @@
 // NOUVEAU : CRUD produits, variantes et images connecté à l'API.
 import { useMemo, useState } from 'react'
-import type { ApiCategory, ApiMedia, ApiProduct, ApiVariant } from '@/api/types'
+import type {
+  ApiCategory,
+  ApiMedia,
+  ApiProduct,
+  ApiProductChoiceConfig,
+  ApiProductChoiceConfigEntry,
+  ApiProductChoiceKind,
+  ApiVariant,
+} from '@/api/types'
+import { useShop } from '@/context/ShopContext'
 import { formatPrice } from '@/data/format'
 import { apiErrorMessage, apiFetch } from '@/lib/api'
 import { mediaUrl } from '@/lib/media'
@@ -102,6 +111,13 @@ export function ProductPanel() {
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [failure, setFailure] = useState('')
+  // NOUVEAU : options Couleur/Forme du produit dans le modal Gérer.
+  const { reload: reloadShop } = useShop()
+  const [choices, setChoices] = useState<ApiProductChoiceConfig | null>(null)
+  const [choicesLoading, setChoicesLoading] = useState(false)
+  const [choicesSaving, setChoicesSaving] = useState(false)
+  const [newColor, setNewColor] = useState('')
+  const [newShape, setNewShape] = useState('')
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -210,6 +226,12 @@ export function ProductPanel() {
     setFeedback('')
     setFailure('')
     setMediaId(media.items[0] ? String(media.items[0].id) : '')
+    // NOUVEAU : charge les options effectives du produit à l'ouverture.
+    setChoices(null)
+    setChoicesLoading(true)
+    setNewColor('')
+    setNewShape('')
+    void loadChoices(product.id)
   }
 
   const startCreateVariant = () => {
@@ -326,6 +348,254 @@ export function ProductPanel() {
     } catch (caught) {
       setFailure(apiErrorMessage(caught))
     }
+  }
+
+  // NOUVEAU : gestion locale des options Couleur/Forme avant un PUT unique par type.
+  const loadChoices = async (id: number) => {
+    setFailure('')
+    try {
+      const config = await apiFetch<ApiProductChoiceConfig>(
+        `/admin/products/${id}/choices`,
+      )
+      setChoices(config)
+    } catch (caught) {
+      setFailure(apiErrorMessage(caught))
+    } finally {
+      setChoicesLoading(false)
+    }
+  }
+
+  const updateChoiceEntries = (
+    kind: ApiProductChoiceKind,
+    updater: (entries: ApiProductChoiceConfigEntry[]) => ApiProductChoiceConfigEntry[],
+  ) => {
+    setChoices((current) => {
+      if (!current) return current
+      const key = kind === 'color' ? 'colors' : 'shapes'
+      return {
+        ...current,
+        [key]: updater(current[key]),
+        inherited: { ...current.inherited, [key]: false },
+      }
+    })
+  }
+
+  const addChoice = (kind: ApiProductChoiceKind) => {
+    if (!choices) return
+    const value = (kind === 'color' ? newColor : newShape).trim()
+    if (!value) return
+    const key = kind === 'color' ? 'colors' : 'shapes'
+    if (choices[key].some((entry) => entry.labelFr.toLowerCase() === value.toLowerCase())) {
+      return
+    }
+    updateChoiceEntries(kind, (entries) => [
+      ...entries,
+      {
+        id: null,
+        labelFr: value,
+        labelEn: null,
+        sortOrder: entries.length,
+        isActive: true,
+      },
+    ])
+    if (kind === 'color') setNewColor('')
+    else setNewShape('')
+  }
+
+  const removeChoice = (kind: ApiProductChoiceKind, labelFr: string) => {
+    updateChoiceEntries(kind, (entries) => entries.filter((entry) => entry.labelFr !== labelFr))
+  }
+
+  const moveChoice = (kind: ApiProductChoiceKind, index: number, delta: number) => {
+    updateChoiceEntries(kind, (entries) => {
+      const target = index + delta
+      if (target < 0 || target >= entries.length) return entries
+      const next = [...entries]
+      const [moved] = next.splice(index, 1)
+      next.splice(target, 0, moved)
+      return next
+    })
+  }
+
+  const saveChoices = async (kind: ApiProductChoiceKind) => {
+    if (!manage || !choices) return
+    const key = kind === 'color' ? 'colors' : 'shapes'
+    setChoicesSaving(true)
+    setFailure('')
+    try {
+      const config = await apiFetch<ApiProductChoiceConfig>(
+        `/admin/products/${manage.id}/choices/${kind}`,
+        {
+          method: 'PUT',
+          body: {
+            options: choices[key].map((entry, index) => ({
+              labelFr: entry.labelFr,
+              labelEn: entry.labelEn || null,
+              sortOrder: index,
+              isActive: true,
+            })),
+          },
+        },
+      )
+      setChoices(config)
+      await refreshManage(manage.id)
+      await products.reload()
+      await reloadShop()
+      setFeedback('Options enregistrées.')
+    } catch (caught) {
+      setFailure(apiErrorMessage(caught))
+    } finally {
+      setChoicesSaving(false)
+    }
+  }
+
+  const resetChoices = async (kind: ApiProductChoiceKind) => {
+    if (!manage) return
+    const label = kind === 'color' ? 'Variété' : 'Forme'
+    if (!window.confirm(`Réinitialiser les options ${label} aux valeurs globales ?`)) return
+    setChoicesSaving(true)
+    setFailure('')
+    try {
+      await apiFetch<void>(`/admin/products/${manage.id}/choices/${kind}`, {
+        method: 'DELETE',
+      })
+      const config = await apiFetch<ApiProductChoiceConfig>(
+        `/admin/products/${manage.id}/choices`,
+      )
+      setChoices(config)
+      await refreshManage(manage.id)
+      await products.reload()
+      await reloadShop()
+      setFeedback(`Options ${label} réinitialisées aux globales.`)
+    } catch (caught) {
+      setFailure(apiErrorMessage(caught))
+    } finally {
+      setChoicesSaving(false)
+    }
+  }
+
+  const renderChoiceEditor = (
+    kind: ApiProductChoiceKind,
+    title: string,
+    placeholder: string,
+  ) => {
+    if (choicesLoading) {
+      return (
+        <section className="adminSubCard">
+          <div className="adminCardHead">
+            <h3>{title}</h3>
+          </div>
+          <AdminLoading />
+        </section>
+      )
+    }
+    if (!choices) {
+      return (
+        <section className="adminSubCard">
+          <div className="adminCardHead">
+            <h3>{title}</h3>
+          </div>
+          <AdminEmpty>Options indisponibles.</AdminEmpty>
+        </section>
+      )
+    }
+    const key = kind === 'color' ? 'colors' : 'shapes'
+    const entries = choices[key]
+    const inherited = choices.inherited[key]
+    const inputValue = kind === 'color' ? newColor : newShape
+    const setInputValue = kind === 'color' ? setNewColor : setNewShape
+
+    return (
+      <section className="adminSubCard">
+        <div className="adminCardHead">
+          <h3>{title}</h3>
+          <span className={inherited ? 'status muted' : 'status'}>
+            {inherited ? 'Hérité des globales' : 'Personnalisé'}
+          </span>
+        </div>
+        <div className="adminInlineForm">
+          <div className="adminInlineActions">
+            <input
+              placeholder={placeholder}
+              value={inputValue}
+              onChange={(event) => setInputValue(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  addChoice(kind)
+                }
+              }}
+            />
+            <button
+              className="button dark"
+              type="button"
+              onClick={() => addChoice(kind)}
+              disabled={!inputValue.trim()}
+            >
+              + Ajouter
+            </button>
+          </div>
+          {entries.length === 0 ? (
+            <AdminEmpty>Aucune option : les sélecteurs seront masqués.</AdminEmpty>
+          ) : (
+            <div className="adminDataTable adminChoiceTable">
+              <div className="adminDataTableHead">
+                <span>Libellé</span>
+                <span>Position</span>
+                <span>Actions</span>
+              </div>
+              {entries.map((entry, index) => (
+                <article key={`${kind}-${entry.labelFr}`}>
+                  <span>{entry.labelFr}</span>
+                  <span>{index + 1}</span>
+                  <span className="adminRowActions">
+                    <button
+                      type="button"
+                      onClick={() => moveChoice(kind, index, -1)}
+                      disabled={index === 0}
+                    >
+                      Monter
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveChoice(kind, index, 1)}
+                      disabled={index === entries.length - 1}
+                    >
+                      Descendre
+                    </button>
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => removeChoice(kind, entry.labelFr)}
+                    >
+                      Retirer
+                    </button>
+                  </span>
+                </article>
+              ))}
+            </div>
+          )}
+          <div className="adminInlineActions">
+            <button
+              className="button ghost"
+              type="button"
+              onClick={() => void resetChoices(kind)}
+              disabled={inherited || choicesSaving}
+            >
+              Réinitialiser aux globales
+            </button>
+            <button
+              className="button dark"
+              type="button"
+              onClick={() => void saveChoices(kind)}
+              disabled={inherited || choicesSaving}
+            >
+              {choicesSaving ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
+          </div>
+        </div>
+      </section>
+    )
   }
 
   return (
@@ -723,6 +993,10 @@ export function ProductPanel() {
                 </div>
               )}
             </section>
+
+            {/* NOUVEAU : options Couleur/Forme propres au produit. */}
+            {renderChoiceEditor('color', 'Options Variété', 'Nouvelle variété…')}
+            {renderChoiceEditor('shape', 'Options Forme', 'Nouvelle forme…')}
           </div>
         </AdminModal>
       )}

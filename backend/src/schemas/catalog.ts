@@ -74,6 +74,31 @@ export const productImageUpdateSchema = z.object({
   sortOrder: optionalOrder,
 })
 
+// NOUVEAU : validation des options Couleur/Forme propres à un produit.
+export const productChoiceKindParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  kind: z.enum(['color', 'shape']),
+})
+
+export const productChoiceInputSchema = z.object({
+  labelFr: z.string().trim().min(1).max(200),
+  labelEn: z.string().trim().max(200).nullable().optional(),
+  sortOrder: optionalOrder,
+  isActive: optionalBoolean,
+})
+
+export const productChoiceReplaceSchema = z
+  .object({
+    options: z.array(productChoiceInputSchema).max(50),
+  })
+  .refine(
+    (value) => {
+      const labels = value.options.map((option) => option.labelFr.toLowerCase())
+      return new Set(labels).size === labels.length
+    },
+    { message: 'Un libellé est présent en double.', path: ['options'] },
+  )
+
 export const galleryCreateSchema = z.object({
   mediaId: z.coerce.number().int().positive(),
   placement: z.enum(['hero', 'home_preview', 'gallery', 'about']),
@@ -102,6 +127,7 @@ export const settingsUpdateSchema = z.object({
   instagram: optionalText,
   facebook: optionalText,
   whatsappNumber: optionalText,
+  email: optionalText,
   currency: z.string().trim().length(3).optional(),
   vasePriceAriary: z.coerce.number().int().min(0).optional(),
   surMesureMinAriary: z.coerce.number().int().min(0).optional(),

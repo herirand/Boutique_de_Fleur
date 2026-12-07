@@ -12,6 +12,7 @@ type SettingsForm = {
   instagram: string
   facebook: string
   whatsappNumber: string
+  email: string
   currency: string
   vasePriceAriary: string
   surMesureMinAriary: string
@@ -27,6 +28,7 @@ const emptyForm: SettingsForm = {
   instagram: '',
   facebook: '',
   whatsappNumber: '',
+  email: '',
   currency: 'MGA',
   vasePriceAriary: '0',
   surMesureMinAriary: '0',
@@ -43,6 +45,7 @@ function toForm(settings: ApiSettings): SettingsForm {
     instagram: settings.instagram ?? '',
     facebook: settings.facebook ?? '',
     whatsappNumber: settings.whatsappNumber ?? '',
+    email: settings.email ?? '',
     currency: settings.currency,
     vasePriceAriary: String(settings.vasePriceAriary),
     surMesureMinAriary: String(settings.surMesureMinAriary),
@@ -183,6 +186,13 @@ export function SettingsPanel() {
           <input
             value={form.whatsappNumber}
             onChange={(event) => update('whatsappNumber', event.target.value)}
+          />
+        </label>
+        <label>
+          Email
+          <input
+            value={form.email}
+            onChange={(event) => update('email', event.target.value)}
           />
         </label>
         <label>

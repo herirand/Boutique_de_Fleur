@@ -1,16 +1,25 @@
-// MODIFIÉ : fiche produit API avec variantes, quantité et galerie réelle.
+// MODIFIÉ : fiche produit style main — Couleur/Forme + quantité, sans sélecteur Variante.
 import { useMemo, useState } from "react"
 import type { ApiProduct } from "@/api/types"
 import type { Page } from "@/types"
 import type { NewCartLine } from "@/context/CartContext"
+import { useShop } from "@/context/ShopContext"
 import { formatPrice } from "@/data/format"
 import {
-  activeVariants,
   primaryVariant,
   productDetailLabel,
   productImages,
 } from "@/lib/catalog"
 import { mediaUrl } from "@/lib/media"
+
+// NOUVEAU : libellés exacts de repli si bootstrap ne fournit pas productChoices.
+const FALLBACK_COLORS = [
+  "Chaudes (ocre / jaune / orange)",
+  "Froides (violet / bleu)",
+  "Mélangées (chaud et froid)",
+  "Neutres (rose / blanc)",
+]
+const FALLBACK_SHAPES = ["Rond", "Structuré", "Piqué sur mousse"]
 
 export default function ProductDetail({
   product,
@@ -21,26 +30,64 @@ export default function ProductDetail({
   add: (item: NewCartLine, quantity: number) => void
   go: (p: Page) => void
 }) {
+  const { data } = useShop()
   const photos = useMemo(() => productImages(product), [product])
   const [main, setMain] = useState(photos[0] ?? "")
-  const [variantId, setVariantId] = useState(
-    primaryVariant(product)?.id ?? product.variants[0]?.id ?? 0,
-  )
   const [quantity, setQuantity] = useState(1)
-  const variants = activeVariants(product)
-  const variant =
-    variants.find((entry) => entry.id === variantId) ??
-    primaryVariant(product) ??
-    product.variants[0]
+  // MODIFIÉ : plus de sélecteur Variante — variante principale automatique (panier/stock).
+  const variant = primaryVariant(product) ?? product.variants[0]
+  // MODIFIÉ : les plantes n'ont pas de sélecteurs Couleur / Forme.
+  const showChoices = product.category.slug !== "plantes"
+  // MODIFIÉ : les tiges n'ont pas de sélecteur Forme.
+  const showShape = showChoices && product.category.slug !== "tiges"
+  // MODIFIÉ : priorité aux options du produit, puis globales, puis repli local.
+  // Un tableau vide sur le produit est intentionnel : on ne retombe pas sur les globales.
+  const colorOptions = !showChoices
+    ? []
+    : product.choices
+      ? product.choices.colors
+      : data?.productChoices?.colors?.length
+        ? data.productChoices.colors.map((entry) => entry.labelFr)
+        : FALLBACK_COLORS
+  const shapeOptions = !showShape
+    ? []
+    : product.choices
+      ? product.choices.shapes
+      : data?.productChoices?.shapes?.length
+        ? data.productChoices.shapes.map((entry) => entry.labelFr)
+        : FALLBACK_SHAPES
+  // NOUVEAU : choix préremplis avec la première option de chaque liste.
+  const [color, setColor] = useState(colorOptions[0] ?? "")
+  const [shape, setShape] = useState(shapeOptions[0] ?? "")
+  // NOUVEAU : option carte personnalisée, uniquement pour les bouquets.
+  const [hasCard, setHasCard] = useState(false)
+  const [cardMessage, setCardMessage] = useState("")
+  const [cardError, setCardError] = useState("")
+  const isBouquet = product.category.slug === "bouquets"
 
   const addToCart = () => {
     if (!variant) return
+    // NOUVEAU : validation du message carte (bouquet + option cochée + message vide).
+    const trimmedCardMessage = cardMessage.trim()
+    if (isBouquet && hasCard && !trimmedCardMessage) {
+      setCardError("Veuillez écrire un message pour la carte.")
+      return
+    }
+    // NOUVEAU : détail enrichi — « Taille M · Chaudes (ocre / jaune / orange) · Rond ».
+    const detail = [productDetailLabel(product, variant), color, shape]
+      .filter(Boolean)
+      .join(" · ")
     add(
       {
         productId: product.id,
         variantId: variant.id,
+        // MODIFIÉ : aucun choix Couleur / Forme pour les plantes, pas de Forme pour les tiges.
+        colorChoice: showChoices ? color : undefined,
+        shapeChoice: showShape ? shape : undefined,
+        // NOUVEAU : message carte envoyé uniquement pour un bouquet avec option active.
+        cardMessage: isBouquet && hasCard ? trimmedCardMessage : undefined,
         name: product.nameFr,
-        detail: productDetailLabel(product, variant),
+        detail,
         priceAriary: variant.priceAriary,
         image: photos[0] ?? "",
         stockQuantity: variant.stockQuantity,
@@ -92,21 +139,66 @@ export default function ProductDetail({
             l’atelier.
           </p>
 
-          <label>
-            Variante
-            <select
-              value={variant?.id ?? ""}
-              onChange={(event) => setVariantId(Number(event.target.value))}
-              disabled={variants.length === 0}
-            >
-              {variants.length === 0 && <option value="">Indisponible</option>}
-              {variants.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.labelFr}
-                </option>
-              ))}
-            </select>
-          </label>
+          {/* NOUVEAU : sélecteur Variété — même libellés que ProductCard. */}
+          {colorOptions.length > 0 && (
+            <label>
+              Variété
+              <select value={color} onChange={(event) => setColor(event.target.value)}>
+                {colorOptions.map((label) => (
+                  <option key={label} value={label}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {/* NOUVEAU : sélecteur Forme — même libellés que ProductCard. */}
+          {shapeOptions.length > 0 && (
+            <label>
+              Forme
+              <select value={shape} onChange={(event) => setShape(event.target.value)}>
+                {shapeOptions.map((label) => (
+                  <option key={label} value={label}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {/* NOUVEAU : option carte personnalisée, uniquement pour les bouquets. */}
+          {isBouquet && (
+            <div className="detailCardOption">
+              <label className="cardToggle">
+                <input
+                  type="checkbox"
+                  checked={hasCard}
+                  onChange={(event) => {
+                    setHasCard(event.target.checked)
+                    if (!event.target.checked) setCardError("")
+                  }}
+                />
+                <span>Ajouter une carte</span>
+              </label>
+              {hasCard && (
+                <div className="cardMessageField">
+                  <textarea
+                    rows={3}
+                    maxLength={300}
+                    value={cardMessage}
+                    onChange={(event) => {
+                      setCardMessage(event.target.value)
+                      if (cardError) setCardError("")
+                    }}
+                    placeholder="Message à écrire sur la carte…"
+                    aria-label="Message à écrire sur la carte"
+                  />
+                  <div className="cardMessageCount">{cardMessage.length}/300</div>
+                  {cardError && <p className="fieldError">{cardError}</p>}
+                </div>
+              )}
+            </div>
+          )}
+          {/* MODIFIÉ : section Variante retirée — absente du design main */}
           <label>
             Quantité
             <input

@@ -1,6 +1,5 @@
-// MODIFIÉ : nouveautés saisonnières issues de l'API, galerie sans achat.
+// MODIFIÉ : page Actualité — sélection de créations issues de l'API, sans saison.
 import { useShop } from "@/context/ShopContext"
-import { seasonLabels, seasonNotes } from "@/data/seasons"
 import { primaryImage, primaryVariant, productCardTitle } from "@/lib/catalog"
 import { mediaUrl } from "@/lib/media"
 
@@ -17,7 +16,6 @@ const galleryCardWrapperClasses = [
 export default function News() {
   const { data } = useShop()
   if (!data) return null
-  const season = data.season
   const products = data.seasonal
 
   return (
@@ -25,9 +23,12 @@ export default function News() {
       <section className="shopSection newsPageHero">
         <div className="newsPageHeroRow">
           <div className="sectionIntro newsPageIntro">
-            <p className="eyebrow">Sélection de saison · {seasonLabels[season]}</p>
-            <h2>Nouveautés</h2>
-            <p>{seasonNotes[season]}</p>
+            <p className="eyebrow">En ce moment à l’atelier</p>
+            <h2>Actualité</h2>
+            <p>
+              Une sélection de créations à parcourir comme un carnet de
+              l’atelier.
+            </p>
           </div>
         </div>
       </section>
@@ -36,14 +37,6 @@ export default function News() {
         className="shopSection shopAnchor newsPageSection"
         id="nouveautes-produits"
       >
-        <div className="sectionIntro newsPageSectionIntro">
-          <p className="eyebrow">En ce moment à l’atelier</p>
-          <h2>Les nouveautés de {seasonLabels[season].toLowerCase()}</h2>
-          <p>
-            Une sélection choisie pour la saison, à parcourir comme un carnet de
-            l’atelier.
-          </p>
-        </div>
         <div className="grid grid-cols-2 items-stretch gap-5 md:grid-cols-4">
           {products.map((product) => {
             const variant = primaryVariant(product)

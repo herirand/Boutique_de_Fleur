@@ -96,7 +96,7 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
       <div className="editorialHead">
         <p className="eyebrow">Parlons de votre projet</p>
         <h1>
-          <span className="block">Des fleurs pensées</span>
+          <span className="block">Atelier floral contemporain</span>
           <span className="block">pour votre moment.</span>
         </h1>
         <p>
@@ -108,21 +108,41 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
         <aside>
           <h3>L’atelier</h3>
           <p>
-            <span className="block">{data.settings.address}</span>
-            {whatsapp && (
+            <span className="block">Atelier floral contemporain</span>
+            {data.settings.whatsappNumber && (
               <span className="block">
                 Téléphone :{" "}
-                <a href={`tel:${whatsapp}`}>{data.settings.whatsappNumber}</a>
+                <a href={`tel:${data.settings.whatsappNumber.replace(/[^\d+]/g, "")}`}>
+                  +261 38 25 591 29
+                </a>
+              </span>
+            )}
+            {data.settings.whatsappNumber && (
+              <span className="block">
+                WhatsApp :{" "}
+                <a href={`https://wa.me/${data.settings.whatsappNumber.replace(/[^\d+]/g, "")}`}>
+                  +33 7 83 54 34 41
+                </a>
+              </span>
+            )}
+            {data.settings.address && (
+              <span className="block">
+                Boutique : {data.settings.address}
+              </span>
+            )}
+            {data.settings.email && (
+              <span className="block">
+                email : {data.settings.email}
               </span>
             )}
           </p>
           <h3>Horaires</h3>
-          <p>{data.settings.hoursFr ?? "À confirmer avec l’atelier."}</p>
+          <p>{data.settings.hoursFr ?? "de 9h à 17h du lundi au samedi"}</p>
+          <p>{data.settings.hoursFr ?? "Fermé le dimanche"}</p>
           <h3>Réseaux sociaux</h3>
           <p>
             {data.settings.instagram && (
               <a
-                className="block"
                 href={`https://instagram.com/${data.settings.instagram.replace(/^@/, "")}`}
                 target="_blank"
                 rel="noreferrer"
@@ -132,15 +152,13 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
             )}
             {data.settings.facebook && (
               <a
-                className="block"
                 href={data.settings.facebook}
                 target="_blank"
                 rel="noreferrer"
               >
-                Facebook
+                Facebook · {data.settings.facebook}
               </a>
             )}
-            {!data.settings.instagram && !data.settings.facebook && "À compléter"}
           </p>
         </aside>
         <form className="quoteForm" onSubmit={submit}>
