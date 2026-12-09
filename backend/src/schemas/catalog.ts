@@ -1,4 +1,4 @@
-// NOUVEAU : schémas Zod du catalogue, du contenu et des réglages.
+// schémas Zod du catalogue, du contenu et des réglages.
 import { z } from 'zod'
 
 export const idParamSchema = z.object({
@@ -74,7 +74,7 @@ export const productImageUpdateSchema = z.object({
   sortOrder: optionalOrder,
 })
 
-// NOUVEAU : validation des options Couleur/Forme propres à un produit.
+// validation des options Couleur/Forme propres à un produit.
 export const productChoiceKindParamSchema = z.object({
   id: z.coerce.number().int().positive(),
   kind: z.enum(['color', 'shape']),
@@ -128,6 +128,9 @@ export const settingsUpdateSchema = z.object({
   facebook: optionalText,
   whatsappNumber: optionalText,
   email: optionalText,
+  // NOUVEAU : coordonnées MVola configurées depuis l'admin.
+  mvolaNumber: z.string().trim().max(50).nullable().optional(),
+  mvolaName: z.string().trim().max(200).nullable().optional(),
   currency: z.string().trim().length(3).optional(),
   vasePriceAriary: z.coerce.number().int().min(0).optional(),
   surMesureMinAriary: z.coerce.number().int().min(0).optional(),

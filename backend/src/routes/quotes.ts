@@ -1,4 +1,4 @@
-// NOUVEAU : réception publique des demandes de devis/contact avec fichiers.
+// réception publique des demandes de devis/contact avec fichiers.
 import { createWriteStream } from 'node:fs'
 import { mkdir, stat, unlink } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'

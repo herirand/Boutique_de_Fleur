@@ -1,4 +1,4 @@
-// NOUVEAU : gestion admin des images de galerie et de leurs emplacements.
+// gestion admin des images de galerie et de leurs emplacements.
 import type { FastifyPluginAsync } from 'fastify'
 import { query, queryOne } from '../../db/query.js'
 import { authenticate } from '../../lib/auth.js'

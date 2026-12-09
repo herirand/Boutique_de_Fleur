@@ -1,4 +1,3 @@
-// NOUVEAU : résolution des médias servis par l'API.
 const configuredBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
 
 export function mediaUrl(path: string | null | undefined): string {

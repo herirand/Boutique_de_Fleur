@@ -1,17 +1,14 @@
-// MODIFIÉ : confirmation réelle et consultation d'une commande par référence.
-import { useState } from "react"
 import type { ApiOrder } from "@/api/types"
 import type { Page } from "@/types"
 import { formatPrice } from "@/data/format"
-import { apiErrorMessage, apiFetch } from "@/lib/api"
-
-const statusLabels: Record<ApiOrder["status"], string> = {
-  pending: "En attente",
-  confirmed: "Confirmée",
-  preparing: "En préparation",
-  delivered: "Livrée",
-  cancelled: "Annulée",
-}
+import { useShop } from "@/context/ShopContext"
+import CopyButton from "@/components/CopyButton"
+import MvolaPaymentInfo from "@/components/MvolaPaymentInfo"
+import {
+  orderStatusLabels,
+  paymentMethodLabel,
+  paymentStatusLabels,
+} from "@/lib/orders"
 
 export default function Confirmation({
   order,
@@ -20,72 +17,23 @@ export default function Confirmation({
   order: ApiOrder | null
   go: (p: Page) => void
 }) {
-  const [orderNumber, setOrderNumber] = useState("")
-  const [email, setEmail] = useState("")
-  const [lookup, setLookup] = useState<ApiOrder | null>(null)
-  const [showLookup, setShowLookup] = useState(false)
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
-  const current = showLookup ? lookup : (lookup ?? order)
+  const { data } = useShop()
 
-  const submitLookup = async (event: React.FormEvent) => {
-    event.preventDefault()
-    setLoading(true)
-    setError("")
-    try {
-      const found = await apiFetch<ApiOrder>("/orders/lookup", {
-        method: "POST",
-        auth: false,
-        body: { orderNumber, email },
-      })
-      setLookup(found)
-      setShowLookup(true)
-    } catch (caught) {
-      setError(apiErrorMessage(caught))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  if (!current) {
+  if (!order) {
     return (
       <main className="confirmation">
         <div className="check">✓</div>
         <p className="eyebrow">Suivi de commande</p>
         <h1>
-          <span className="block">Retrouvez votre</span>
-          <span className="block">commande.</span>
+          <span className="block">Aucune commande</span>
+          <span className="block">récente.</span>
         </h1>
         <p>
-          Saisissez la référence reçue après votre commande et l’adresse e-mail
-          utilisée.
+          Retrouvez vos commandes en cours avec l’adresse e-mail utilisée lors
+          de votre achat, sans avoir besoin de la référence.
         </p>
-        <form className="lookupForm" onSubmit={submitLookup}>
-          <label>
-            Référence
-            <input
-              required
-              value={orderNumber}
-              onChange={(event) => setOrderNumber(event.target.value)}
-              placeholder="IF-20261202-00001"
-            />
-          </label>
-          <label>
-            E-mail
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
-          {error && <p className="formError">{error}</p>}
-          <button className="button dark" disabled={loading}>
-            {loading ? "Recherche…" : "Voir ma commande"}
-          </button>
-        </form>
-        <button className="textLink" onClick={() => go("home")}>
-          ← Retour à la boutique
+        <button className="button dark" onClick={() => go("suivi")}>
+          Suivre mes commandes
         </button>
       </main>
     )
@@ -100,21 +48,53 @@ export default function Confirmation({
         <span className="block">est bien reçue.</span>
       </h1>
       <p>
-        Une confirmation est préparée pour {current.customerEmail}. L’atelier
+        Une confirmation est préparée pour {order.customerEmail}. L’atelier
         vous contacte pour la suite.
       </p>
       <div className="orderRef">
         <span>Référence</span>
-        <strong>{current.orderNumber}</strong>
+        <strong className="orderRefValue">
+          {order.orderNumber}
+          <CopyButton value={order.orderNumber} label="Copier" />
+        </strong>
         <span>Statut</span>
-        <strong>{statusLabels[current.status]}</strong>
+        <strong>{orderStatusLabels[order.status]}</strong>
+        <span>Paiement</span>
+        <strong>
+          {paymentMethodLabel(order.paymentMethod)} ·{" "}
+          {paymentStatusLabels[order.paymentStatus]}
+        </strong>
         <span>Total</span>
-        <strong>{formatPrice(current.totalAriary)}</strong>
+        <strong>{formatPrice(order.totalAriary)}</strong>
       </div>
-      {/* NOUVEAU : articles de la commande avec choix Couleur / Forme si présents. */}
-      {current.items.length > 0 && (
+
+      {/* NOUVEAU : bloc de conservation et de copie rapide de la référence. */}
+      <div className="keepReference">
+        <b>Conservez cette référence</b>
+        <p>
+          Elle vous permet de retrouver votre commande si vous nous contactez.
+          Copiez-la ou notez-la dès maintenant.
+        </p>
+        <CopyButton
+          value={order.orderNumber}
+          label="Copier la référence"
+          className="button dark copyReferenceButton"
+        />
+      </div>
+
+      {order.paymentMethod === "mvola" && order.paymentStatus !== "paid" && (
+        <MvolaPaymentInfo
+          number={data?.settings.mvolaNumber}
+          name={data?.settings.mvolaName}
+          whatsappNumber={data?.settings.whatsappNumber}
+          reference={order.orderNumber}
+          badge="À régler"
+        />
+      )}
+
+      {order.items.length > 0 && (
         <div className="orderItems">
-          {current.items.map((item) => (
+          {order.items.map((item) => (
             <div key={item.id} className="orderItem">
               <strong>{item.productName}</strong>
               <small>
@@ -123,8 +103,11 @@ export default function Confirmation({
                 {item.shapeChoice ? ` · ${item.shapeChoice}` : ""}
                 {` · ${item.quantity} × ${formatPrice(item.unitPriceAriary)}`}
               </small>
-              {/* NOUVEAU : message de carte associé à l'article. */}
-              {item.cardMessage && <small className="orderItemCard">Carte : « {item.cardMessage} »</small>}
+              {item.cardMessage && (
+                <small className="orderItemCard">
+                  Carte : « {item.cardMessage} »
+                </small>
+              )}
             </div>
           ))}
         </div>
@@ -133,15 +116,8 @@ export default function Confirmation({
         <button className="button dark" onClick={() => go("home")}>
           Retourner à la boutique
         </button>
-        <button
-          className="textLink"
-          onClick={() => {
-            setLookup(null)
-            setShowLookup(true)
-            setError("")
-          }}
-        >
-          Suivre une autre commande
+        <button className="textLink" onClick={() => go("suivi")}>
+          Suivre mes commandes
         </button>
       </div>
     </main>

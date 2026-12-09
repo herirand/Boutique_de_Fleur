@@ -1,4 +1,4 @@
-// NOUVEAU : validation Zod des commandes et de leur suivi admin.
+// validation Zod des commandes et de leur suivi admin.
 import { z } from 'zod'
 
 const personSchema = z.object({
@@ -45,10 +45,8 @@ export const orderCreateSchema = z.object({
       z.object({
         variantId: z.coerce.number().int().positive(),
         quantity: z.coerce.number().int().min(1).max(20),
-        // NOUVEAU : choix "Couleur" / "Forme" optionnels saisis sur la fiche produit.
         colorChoice: z.string().trim().max(200).optional(),
         shapeChoice: z.string().trim().max(200).optional(),
-        // NOUVEAU : message de carte personnalisée optionnel (bouquets, 300 caractères max).
         cardMessage: z.string().trim().max(300).optional(),
       }),
     )
@@ -57,10 +55,16 @@ export const orderCreateSchema = z.object({
   paymentMethod: z.string().trim().max(50).optional(),
 })
 
-// NOUVEAU : consultation d'une commande par numéro et email.
+// consultation d'une commande par numéro et email.
 export const orderLookupSchema = z.object({
   orderNumber: z.string().trim().min(1).max(50),
   email: z.string().trim().email().max(255),
+})
+
+// NOUVEAU : suivi par e-mail seul, référence facultative.
+export const orderEmailLookupSchema = z.object({
+  email: z.string().trim().email().max(255),
+  orderNumber: z.string().trim().min(1).max(50).optional(),
 })
 
 export const orderStatusUpdateSchema = z.object({
@@ -84,6 +88,7 @@ export const orderListQuerySchema = z.object({
 
 export type OrderCreateInput = z.infer<typeof orderCreateSchema>
 export type OrderLookupInput = z.infer<typeof orderLookupSchema>
+export type OrderEmailLookupInput = z.infer<typeof orderEmailLookupSchema>
 export type OrderStatusUpdateInput = z.infer<typeof orderStatusUpdateSchema>
 export type OrderPaymentUpdateInput = z.infer<typeof orderPaymentUpdateSchema>
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>

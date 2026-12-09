@@ -1,4 +1,4 @@
-// NOUVEAU : lectures publiques et admin du catalogue, du contenu et de la livraison.
+// lectures publiques et admin du catalogue, du contenu et de la livraison.
 import {
   query,
   queryOne,
@@ -72,14 +72,15 @@ const categorySelect = `
 export async function getSettings(): Promise<SiteSettings | null> {
   return queryOne<SiteSettings>(
     `SELECT id, shop_name, address, hours_fr, hours_en, instagram, facebook,
-            whatsapp_number, email, currency, vase_price_ariary, sur_mesure_min_ariary,
+            whatsapp_number, email, mvola_number, mvola_name, currency,
+            vase_price_ariary, sur_mesure_min_ariary,
             pickup_free, default_locale, created_at, updated_at
      FROM site_settings
      WHERE id = 1`,
   )
 }
 
-// NOUVEAU : options actives "Couleur" / "Forme" des cartes produit.
+// options actives "Couleur" / "Forme" des cartes produit.
 export async function listChoiceOptions(activeOnly = true): Promise<ProductChoiceOption[]> {
   return query<ProductChoiceOption>(
     `SELECT id, kind, label_fr, label_en, sort_order, is_active, created_at, updated_at
@@ -113,7 +114,7 @@ function toChoiceValue(option: ProductChoiceOption | ProductChoiceEntry): Produc
   }
 }
 
-// NOUVEAU : options effectives de plusieurs produits en une requête (batch).
+// options effectives de plusieurs produits en une requête (batch).
 // Un type sans surcharge hérite des globales ; un type surchargé utilise ses lignes actives.
 export async function loadProductChoices(
   productIds: number[],
@@ -155,13 +156,13 @@ export async function loadProductChoices(
     map.set(productId, {
       colors: hasColor
         ? rows
-            .filter((row) => row.kind === 'color' && row.isActive)
-            .map((row) => row.labelFr)
+          .filter((row) => row.kind === 'color' && row.isActive)
+          .map((row) => row.labelFr)
         : globalColors,
       shapes: hasShape
         ? rows
-            .filter((row) => row.kind === 'shape' && row.isActive)
-            .map((row) => row.labelFr)
+          .filter((row) => row.kind === 'shape' && row.isActive)
+          .map((row) => row.labelFr)
         : globalShapes,
     })
   }
@@ -169,7 +170,7 @@ export async function loadProductChoices(
   return map
 }
 
-// NOUVEAU : état complet des options d'un produit pour l'écran d'administration.
+// état complet des options d'un produit pour l'écran d'administration.
 export async function getProductChoiceConfig(productId: number): Promise<ProductChoiceConfig> {
   const [overrideRows, globalOptions] = await Promise.all([
     query<ProductChoiceEntry>(
@@ -206,7 +207,7 @@ export async function getProductChoiceConfig(productId: number): Promise<Product
   }
 }
 
-// NOUVEAU : remplace en une transaction les options d'un produit pour un type.
+// remplace en une transaction les options d'un produit pour un type.
 // Les libellés absents sont désactivés (jamais supprimés) pour conserver l'historique.
 export async function replaceProductChoices(
   productId: number,
@@ -248,7 +249,7 @@ export async function replaceProductChoices(
   })
 }
 
-// NOUVEAU : supprime les surcharges d'un type → le produit ré-hérite des globales.
+// supprime les surcharges d'un type → le produit ré-hérite des globales.
 export async function resetProductChoices(
   productId: number,
   kind: ProductChoiceKind,
@@ -383,7 +384,7 @@ export async function listProducts(options: ProductListOptions = {}): Promise<Pr
   )
 
   const ids = rows.map((row) => row.id)
-  // NOUVEAU : chargement batch des options Couleur/Forme de chaque produit.
+  // chargement batch des options Couleur/Forme de chaque produit.
   const [variants, images, choices] = await Promise.all([
     loadVariants(ids),
     loadImages(ids),
@@ -414,7 +415,6 @@ export async function listProducts(options: ProductListOptions = {}): Promise<Pr
     },
     variants: (variants.get(row.id) ?? []).filter((variant) => !activeOnly || variant.isActive),
     images: images.get(row.id) ?? [],
-    // NOUVEAU : options effectives déjà résolues côté backend.
     choices: choices.get(row.id) ?? { colors: [], shapes: [] },
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

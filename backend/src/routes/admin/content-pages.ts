@@ -1,4 +1,4 @@
-// NOUVEAU : CRUD admin des pages de contenu.
+// CRUD admin des pages de contenu.
 import { createCrudRoutes } from '../../lib/crud.js'
 import { contentPageCreateSchema, contentPageUpdateSchema } from '../../schemas/catalog.js'
 

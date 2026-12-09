@@ -1,4 +1,4 @@
-// NOUVEAU : validation des demandes de devis et de leur suivi admin.
+// validation des demandes de devis et de leur suivi admin.
 import { z } from 'zod'
 
 const emptyToUndefined = (value: unknown) => {

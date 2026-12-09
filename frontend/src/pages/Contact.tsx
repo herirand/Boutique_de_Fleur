@@ -1,4 +1,3 @@
-// MODIFIÉ : formulaire de devis réel avec pièces jointes et coordonnées API.
 import { useEffect, useState } from "react"
 import type { ApiQuote } from "@/api/types"
 import { useShop } from "@/context/ShopContext"

@@ -1,4 +1,4 @@
-// NOUVEAU : CRUD admin de la FAQ bilingue.
+// CRUD admin de la FAQ bilingue.
 import { createCrudRoutes } from '../../lib/crud.js'
 import { faqCreateSchema, faqUpdateSchema } from '../../schemas/catalog.js'
 

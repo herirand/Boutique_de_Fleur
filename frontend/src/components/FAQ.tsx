@@ -1,4 +1,4 @@
-// MODIFIÉ : FAQ alimentée par l'API.
+// FAQ alimentée par l'API.
 import { useState } from "react"
 import { useShop } from "@/context/ShopContext"
 

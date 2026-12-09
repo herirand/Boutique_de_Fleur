@@ -1,4 +1,3 @@
-// MODIFIÉ : chargement explicite du .env backend et validation renforcée.
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'

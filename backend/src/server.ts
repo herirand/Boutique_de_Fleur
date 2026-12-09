@@ -1,4 +1,4 @@
-// MODIFIÉ : démarrage, arrêt propre et fermeture du pool PostgreSQL.
+// démarrage, arrêt propre et fermeture du pool PostgreSQL.
 import { buildApp } from './app.js'
 import { env } from './config/env.js'
 import { pool } from './db/pool.js'

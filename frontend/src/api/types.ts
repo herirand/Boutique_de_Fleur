@@ -1,4 +1,4 @@
-// NOUVEAU : types de l'API i.fleur partagés par le storefront et l'admin.
+// types de l'API i.fleur partagés par le storefront et l'admin.
 export type ApiOrderStatus = 'pending' | 'confirmed' | 'preparing' | 'delivered' | 'cancelled'
 export type ApiPaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded'
 export type ApiDeliveryMethod = 'delivery' | 'pickup'
@@ -61,7 +61,7 @@ export type ApiProduct = {
   category: ApiCategory
   variants: ApiVariant[]
   images: ApiProductImage[]
-  // NOUVEAU : options effectives (surcharges produit ou héritage global).
+  // options effectives (surcharges produit ou héritage global).
   choices?: ApiProductChoiceValues
   createdAt: string
   updatedAt: string
@@ -123,7 +123,7 @@ export type ApiContactOptions = {
   services: ApiContactOption[]
 }
 
-// NOUVEAU : option de personnalisation "Couleur" ou "Forme" renvoyée par /api/bootstrap.
+// option de personnalisation "Couleur" ou "Forme" renvoyée par /api/bootstrap.
 export type ApiProductChoiceKind = 'color' | 'shape'
 
 export type ApiProductChoiceOption = {
@@ -137,7 +137,7 @@ export type ApiProductChoiceOption = {
   updatedAt: string
 }
 
-// NOUVEAU : option effective d'un produit (id null = héritée des globales).
+// option effective d'un produit (id null = héritée des globales).
 export type ApiProductChoiceConfigEntry = {
   id: number | null
   labelFr: string
@@ -146,7 +146,7 @@ export type ApiProductChoiceConfigEntry = {
   isActive: boolean
 }
 
-// NOUVEAU : état Couleur/Forme d'un produit pour l'écran d'administration.
+// état Couleur/Forme d'un produit pour l'écran d'administration.
 export type ApiProductChoiceConfig = {
   colors: ApiProductChoiceConfigEntry[]
   shapes: ApiProductChoiceConfigEntry[]
@@ -198,6 +198,9 @@ export type ApiSettings = {
   facebook: string | null
   whatsappNumber: string | null
   email: string | null
+  // NOUVEAU : coordonnées MVola affichées au checkout et sur la confirmation.
+  mvolaNumber: string | null
+  mvolaName: string | null
   currency: string
   vasePriceAriary: number
   surMesureMinAriary: number
@@ -216,7 +219,7 @@ export type ApiBootstrap = {
   contact: ApiContactOptions
   delivery: ApiDeliveryZone[]
   seasonal: ApiProduct[]
-  // NOUVEAU : listes "Couleur" / "Forme" des cartes produit.
+  // listes "Couleur" / "Forme" des cartes produit.
   productChoices: {
     colors: ApiProductChoiceOption[]
     shapes: ApiProductChoiceOption[]
@@ -251,10 +254,10 @@ export type ApiOrderItem = {
   quantity: number
   lineTotalAriary: number
   imagePath: string | null
-  // NOUVEAU : choix "Couleur" / "Forme" saisis sur la carte produit.
+  // choix "Couleur" / "Forme" saisis sur la carte produit.
   colorChoice?: string | null
   shapeChoice?: string | null
-  // NOUVEAU : message carte personnalisé (bouquets uniquement, max 300 chars).
+  // message carte personnalisé (bouquets uniquement, max 300 chars).
   cardMessage?: string | null
 }
 
@@ -298,6 +301,30 @@ export type ApiOrder = {
   statusEvents?: ApiOrderStatusEvent[]
   createdAt: string
   updatedAt: string
+}
+
+// NOUVEAU : résumé public d'une commande en cours (suivi par e-mail).
+export type ApiCustomerOrderItem = {
+  productName: string
+  variantLabel: string
+  quantity: number
+  unitPriceAriary: number
+  lineTotalAriary: number
+  colorChoice: string | null
+  shapeChoice: string | null
+  cardMessage: string | null
+}
+
+export type ApiCustomerOrder = {
+  orderNumber: string
+  status: ApiOrderStatus
+  paymentStatus: ApiPaymentStatus
+  paymentMethod: string | null
+  deliveryMethod: ApiDeliveryMethod
+  deliveryZoneName: string | null
+  totalAriary: number
+  createdAt: string
+  items: ApiCustomerOrderItem[]
 }
 
 export type ApiQuoteFile = {

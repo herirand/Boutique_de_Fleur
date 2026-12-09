@@ -1,4 +1,3 @@
-// NOUVEAU : CRUD produits, variantes et images connecté à l'API.
 import { useMemo, useState } from 'react'
 import type {
   ApiCategory,
@@ -111,7 +110,6 @@ export function ProductPanel() {
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [failure, setFailure] = useState('')
-  // NOUVEAU : options Couleur/Forme du produit dans le modal Gérer.
   const { reload: reloadShop } = useShop()
   const [choices, setChoices] = useState<ApiProductChoiceConfig | null>(null)
   const [choicesLoading, setChoicesLoading] = useState(false)
@@ -226,7 +224,6 @@ export function ProductPanel() {
     setFeedback('')
     setFailure('')
     setMediaId(media.items[0] ? String(media.items[0].id) : '')
-    // NOUVEAU : charge les options effectives du produit à l'ouverture.
     setChoices(null)
     setChoicesLoading(true)
     setNewColor('')
@@ -350,7 +347,6 @@ export function ProductPanel() {
     }
   }
 
-  // NOUVEAU : gestion locale des options Couleur/Forme avant un PUT unique par type.
   const loadChoices = async (id: number) => {
     setFailure('')
     try {

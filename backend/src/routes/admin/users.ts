@@ -1,4 +1,4 @@
-// NOUVEAU : gestion des comptes administrateurs.
+// gestion des comptes administrateurs.
 import type { FastifyPluginAsync } from 'fastify'
 import { query, queryOne } from '../../db/query.js'
 import { authenticate, hashPassword } from '../../lib/auth.js'

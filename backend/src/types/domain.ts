@@ -1,4 +1,4 @@
-// NOUVEAU : types métier partagés par les services et routes.
+// types métier partagés par les services et routes.
 export type Season = 'printemps' | 'ete' | 'automne' | 'hiver'
 export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'delivered' | 'cancelled'
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded'
@@ -87,7 +87,7 @@ export interface Product {
   category: Category
   variants: ProductVariant[]
   images: ProductImage[]
-  // NOUVEAU : options effectives (surcharges produit ou héritage global).
+  // options effectives (surcharges produit ou héritage global).
   choices: ProductChoiceValues
   createdAt: string
   updatedAt: string
@@ -103,6 +103,9 @@ export interface SiteSettings {
   facebook: string | null
   whatsappNumber: string | null
   email: string | null
+  // NOUVEAU : coordonnées MVola affichées au checkout et sur la confirmation.
+  mvolaNumber: string | null
+  mvolaName: string | null
   currency: string
   vasePriceAriary: number
   surMesureMinAriary: number
@@ -179,7 +182,7 @@ export interface GalleryImage {
   updatedAt: string
 }
 
-// NOUVEAU : option de personnalisation "Couleur" ou "Forme" d'une carte produit.
+// option de personnalisation "Couleur" ou "Forme" d'une carte produit.
 export type ProductChoiceKind = 'color' | 'shape'
 
 export interface ProductChoiceOption {
@@ -193,13 +196,13 @@ export interface ProductChoiceOption {
   updatedAt: string
 }
 
-// NOUVEAU : options effectives exposées sur un produit (labels actifs, ordonnés).
+// options effectives exposées sur un produit (labels actifs, ordonnés).
 export interface ProductChoiceValues {
   colors: string[]
   shapes: string[]
 }
 
-// NOUVEAU : ligne d'option propre à un produit (surcharge).
+// ligne d'option propre à un produit (surcharge).
 export interface ProductChoiceEntry {
   id: number
   productId: number
@@ -212,7 +215,7 @@ export interface ProductChoiceEntry {
   updatedAt: string
 }
 
-// NOUVEAU : option effective renvoyée à l'admin (id null = issue des globales).
+// option effective renvoyée à l'admin (id null = issue des globales).
 export interface ProductChoiceValue {
   id: number | null
   labelFr: string
@@ -221,14 +224,14 @@ export interface ProductChoiceValue {
   isActive: boolean
 }
 
-// NOUVEAU : état des options d'un produit pour l'écran d'administration.
+// état des options d'un produit pour l'écran d'administration.
 export interface ProductChoiceConfig {
   colors: ProductChoiceValue[]
   shapes: ProductChoiceValue[]
   inherited: { colors: boolean; shapes: boolean }
 }
 
-// NOUVEAU : entrée normalisée pour remplacer les options d'un produit.
+// entrée normalisée pour remplacer les options d'un produit.
 export interface ProductChoiceWriteInput {
   labelFr: string
   labelEn: string | null
@@ -247,10 +250,8 @@ export interface OrderItem {
   quantity: number
   lineTotalAriary: number
   imagePath: string | null
-  // MODIFIÉ : choix "Couleur" / "Forme" saisis sur la fiche produit.
   colorChoice: string | null
   shapeChoice: string | null
-  // NOUVEAU : message de carte personnalisée (bouquets uniquement, 300 caractères max).
   cardMessage: string | null
 }
 
@@ -285,6 +286,30 @@ export interface Order {
   statusEvents?: OrderStatusEvent[]
   createdAt: string
   updatedAt: string
+}
+
+// NOUVEAU : résumé public d'une commande en cours (sans adresse, téléphone ni e-mail).
+export interface CustomerOrderItem {
+  productName: string
+  variantLabel: string
+  quantity: number
+  unitPriceAriary: number
+  lineTotalAriary: number
+  colorChoice: string | null
+  shapeChoice: string | null
+  cardMessage: string | null
+}
+
+export interface CustomerOrder {
+  orderNumber: string
+  status: OrderStatus
+  paymentStatus: PaymentStatus
+  paymentMethod: string | null
+  deliveryMethod: DeliveryMethod
+  deliveryZoneName: string | null
+  totalAriary: number
+  createdAt: string
+  items: CustomerOrderItem[]
 }
 
 export interface OrderStatusEvent {

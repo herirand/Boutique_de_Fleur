@@ -1,4 +1,3 @@
-// NOUVEAU : session administrateur avec access token mémoire et refresh persistant.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { ApiAdmin, ApiAuthResponse } from '@/api/types'
 import {
@@ -70,7 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
       }
     } catch {
-      // La session locale doit être vidée même si le serveur est indisponible.
     } finally {
       clearSessionTokens()
       setAdmin(null)

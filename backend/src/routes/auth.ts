@@ -1,4 +1,4 @@
-// NOUVEAU : login admin, rotation des refresh tokens et gestion du mot de passe.
+// login admin, rotation des refresh tokens et gestion du mot de passe.
 import type { FastifyPluginAsync } from 'fastify'
 import { query, queryOneWithClient, queryWithClient, withTransaction } from '../db/query.js'
 import {

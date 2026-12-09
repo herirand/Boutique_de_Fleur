@@ -1,4 +1,3 @@
-// MODIFIÉ : carte produit style main — Couleur/Forme + quantité, sans sélecteur Variante.
 import { useState } from "react"
 import type { ApiProduct } from "@/api/types"
 import type { NewCartLine } from "@/context/CartContext"
@@ -12,7 +11,6 @@ import {
 import { mediaUrl } from "@/lib/media"
 import { useShop } from "@/context/ShopContext"
 
-// NOUVEAU : libellés exacts de repli si bootstrap ne fournit pas productChoices.
 const FALLBACK_COLORS = [
   "Chaudes (ocre / jaune / orange)",
   "Froides (violet / bleu)",
@@ -43,16 +41,11 @@ export default function ProductCard({
   index: number
   add: (item: NewCartLine, quantity: number) => void
   onOpen?: (product: ApiProduct) => void
-  // NOUVEAU : masque la description (cartes bouquet de l'accueil).
   showDescription?: boolean
 }) {
   const { data } = useShop()
-  // MODIFIÉ : les plantes n'ont pas de sélecteurs Couleur / Forme.
   const showChoices = product.category.slug !== "plantes"
-  // MODIFIÉ : les tiges n'ont pas de sélecteur Forme.
   const showShape = showChoices && product.category.slug !== "tiges"
-  // MODIFIÉ : priorité aux options du produit, puis globales, puis repli local.
-  // Un tableau vide sur le produit est intentionnel : on ne retombe pas sur les globales.
   const colorOptions = !showChoices
     ? []
     : product.choices
@@ -68,10 +61,8 @@ export default function ProductCard({
         ? data.productChoices.shapes.map((entry) => entry.labelFr)
         : FALLBACK_SHAPES
 
-  // MODIFIÉ : plus de sélecteur Variante — on prend la variante principale (panier/stock).
   const variant = primaryVariant(product)
   const [quantity, setQuantity] = useState(1)
-  // NOUVEAU : choix Couleur / Forme préremplis avec la première option de chaque liste.
   const [color, setColor] = useState(colorOptions[0] ?? "")
   const [shape, setShape] = useState(shapeOptions[0] ?? "")
   const image = primaryImage(product)
@@ -80,7 +71,6 @@ export default function ProductCard({
 
   const addToCart = () => {
     if (!variant) return
-    // NOUVEAU : détail enrichi — « Taille M · Chaudes (ocre / jaune / orange) · Rond ».
     const detail = [productDetailLabel(product, variant), color, shape]
       .filter(Boolean)
       .join(" · ")
@@ -88,7 +78,6 @@ export default function ProductCard({
       {
         productId: product.id,
         variantId: variant.id,
-        // MODIFIÉ : aucun choix Couleur / Forme pour les plantes, pas de Forme pour les tiges.
         colorChoice: showChoices ? color : undefined,
         shapeChoice: showShape ? shape : undefined,
         name: product.nameFr,
@@ -124,11 +113,9 @@ export default function ProductCard({
             <h3>{title}</h3>
             <strong>{formatPrice(variant?.priceAriary ?? 0)}</strong>
           </div>
-          {/* MODIFIÉ : description masquable (accueil) mais préservée sur la page Produits */}
           {showDescription !== false && product.descriptionFr && (
             <p>{product.descriptionFr}</p>
           )}
-          {/* NOUVEAU : sélecteur Variété — masqué sur mobile via .choiceLabel */}
           {colorOptions.length > 0 && (
             <label className="choiceLabel">
               Variété
@@ -141,7 +128,6 @@ export default function ProductCard({
               </select>
             </label>
           )}
-          {/* NOUVEAU : sélecteur Forme — masqué sur mobile via .choiceLabel */}
           {shapeOptions.length > 0 && (
             <label className="choiceLabel">
               Forme
@@ -154,7 +140,6 @@ export default function ProductCard({
               </select>
             </label>
           )}
-          {/* MODIFIÉ : section Variante retirée — absente du design main */}
           <label>
             Quantité
             <input

@@ -1,4 +1,3 @@
-// NOUVEAU : client API centralisé, tokens admin et refresh automatique.
 import type { ApiAuthResponse } from '@/api/types'
 
 const configuredBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
@@ -49,7 +48,6 @@ function writeStoredRefresh(value: string | null) {
     if (value) window.localStorage.setItem(REFRESH_STORAGE_KEY, value)
     else window.localStorage.removeItem(REFRESH_STORAGE_KEY)
   } catch {
-    // Le stockage peut être indisponible (navigation privée restrictive).
   }
 }
 
@@ -92,11 +90,11 @@ async function parseResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const payload = data as
       | {
-          message?: string
-          error?: string
-          code?: string
-          issues?: Array<{ path: string; message: string }>
-        }
+        message?: string
+        error?: string
+        code?: string
+        issues?: Array<{ path: string; message: string }>
+      }
       | string
       | undefined
     const message =
@@ -136,7 +134,6 @@ async function performRefresh(): Promise<ApiAuthResponse | null> {
   }
 }
 
-// NOUVEAU : rafraîchit la session admin et renvoie aussi le profil courant.
 export function refreshAuthSession(): Promise<ApiAuthResponse | null> {
   if (!refreshPromise) {
     refreshPromise = performRefresh().finally(() => {
@@ -159,7 +156,6 @@ export type ApiRequestOptions = {
   signal?: AbortSignal
 }
 
-// NOUVEAU : fetch typé avec JSON/FormData et rotation du refresh token sur 401.
 export async function apiFetch<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const run = async (afterRefresh: boolean): Promise<T> => {
     const headers = new Headers(options.headers)

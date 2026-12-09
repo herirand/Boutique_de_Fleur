@@ -1,4 +1,4 @@
-// NOUVEAU : API publique en lecture seule pour le storefront.
+// API publique en lecture seule pour le storefront.
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { NotFoundError } from '../lib/app.error.js'
@@ -115,7 +115,6 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       contact,
       delivery,
       seasonal,
-      // NOUVEAU : options "Couleur" / "Forme" exposées au storefront.
       choiceOptions,
     ] = await Promise.all([
       getSettings(),

@@ -1,4 +1,3 @@
-// NOUVEAU : bibliothèque de médias avec upload, légendes et suppression.
 import { useRef, useState } from 'react'
 import type { ApiMedia } from '@/api/types'
 import { apiErrorMessage, apiFetch } from '@/lib/api'

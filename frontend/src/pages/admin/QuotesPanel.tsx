@@ -1,4 +1,3 @@
-// NOUVEAU : suivi des demandes de devis et pièces jointes.
 import { useMemo, useState } from 'react'
 import type { ApiQuote, ApiQuoteStatus } from '@/api/types'
 import { apiErrorMessage, apiFetch } from '@/lib/api'

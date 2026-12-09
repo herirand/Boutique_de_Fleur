@@ -1,4 +1,4 @@
-// NOUVEAU : suivi admin des demandes de devis.
+// suivi admin des demandes de devis.
 import type { FastifyPluginAsync } from 'fastify'
 import { authenticate } from '../../lib/auth.js'
 import { idParamSchema } from '../../schemas/catalog.js'

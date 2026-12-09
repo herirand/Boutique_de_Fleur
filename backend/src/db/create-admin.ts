@@ -1,4 +1,3 @@
-// NOUVEAU : création ou réinitialisation idempotente d'un administrateur.
 import { env } from '../config/env.js'
 import { hashPassword } from '../lib/auth.js'
 import { pool } from './pool.js'

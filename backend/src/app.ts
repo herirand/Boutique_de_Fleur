@@ -1,4 +1,4 @@
-// MODIFIÉ : assemblage complet des plugins, routes publiques et routes admin.
+// assemblage complet des plugins, routes publiques et routes admin.
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import Fastify, { type FastifyError } from 'fastify'

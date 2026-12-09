@@ -1,4 +1,4 @@
-// NOUVEAU : helpers de requêtes typées et conversion automatique en camelCase.
+// helpers de requêtes typées et conversion automatique en camelCase.
 import type { PoolClient, QueryResultRow } from 'pg'
 import { camelize } from '../lib/case.js'
 import { pool } from './pool.js'

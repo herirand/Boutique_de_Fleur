@@ -1,4 +1,3 @@
-// NOUVEAU : panneaux CRUD génériques pour les contenus simples.
 import { useState, type ReactNode } from 'react'
 import { apiErrorMessage, apiFetch } from '@/lib/api'
 import {

@@ -1,7 +1,15 @@
-// NOUVEAU : création publique des commandes invitées.
+// création publique des commandes invitées.
 import type { FastifyPluginAsync } from 'fastify'
-import { orderCreateSchema, orderLookupSchema } from '../schemas/orders.js'
-import { createOrder, getOrderForCustomer } from '../services/orders.js'
+import {
+  orderCreateSchema,
+  orderEmailLookupSchema,
+  orderLookupSchema,
+} from '../schemas/orders.js'
+import {
+  createOrder,
+  getOrderForCustomer,
+  listCustomerOrders,
+} from '../services/orders.js'
 
 export const orderRoutes: FastifyPluginAsync = async (app) => {
   app.post('/', { schema: { tags: ['orders'] } }, async (request, reply) => {
@@ -11,9 +19,15 @@ export const orderRoutes: FastifyPluginAsync = async (app) => {
     return order
   })
 
-  // NOUVEAU : récupération d'une commande après checkout ou rechargement.
+  // récupération d'une commande après checkout ou rechargement.
   app.post('/lookup', { schema: { tags: ['orders'] } }, async (request) => {
     const body = orderLookupSchema.parse(request.body)
     return getOrderForCustomer(body.orderNumber, body.email)
+  })
+
+  // NOUVEAU : suivi public par e-mail seul ; référence facultative.
+  app.post('/my-orders', { schema: { tags: ['orders'] } }, async (request) => {
+    const body = orderEmailLookupSchema.parse(request.body)
+    return listCustomerOrders(body)
   })
 }

@@ -1,4 +1,4 @@
-// NOUVEAU : hachage des mots de passe, sessions refresh et guard admin.
+// hachage des mots de passe, sessions refresh et guard admin.
 import bcrypt from 'bcryptjs'
 import { createHash, randomBytes } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'

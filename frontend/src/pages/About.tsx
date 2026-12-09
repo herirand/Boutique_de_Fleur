@@ -1,4 +1,3 @@
-// MODIFIÉ : page À propos alimentée par l'image de galerie de l'API.
 import type { Page } from "@/types"
 import Arrow from "@/components/Arrow"
 import { useShop } from "@/context/ShopContext"

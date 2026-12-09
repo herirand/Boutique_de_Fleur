@@ -1,4 +1,3 @@
-// MODIFIÉ : application branchée sur l'API avec providers panier, boutique et auth.
 import { useState } from "react"
 import type { ApiOrder, ApiProduct } from "@/api/types"
 import type { Page } from "@/types"
@@ -20,6 +19,7 @@ import Login from "@/pages/Login"
 import News from "@/pages/News"
 import ProductDetail from "@/pages/ProductDetail"
 import Products from "@/pages/Products"
+import TrackOrder from "@/pages/TrackOrder"
 
 function AppContent() {
   const { loading, error, reload } = useShop()
@@ -111,6 +111,7 @@ function AppContent() {
       {page === "checkout" && (
         <Checkout go={go} onOrderCreated={setLastOrder} />
       )}
+      {page === "suivi" && <TrackOrder go={go} />}
       {page === "contact" && <Contact initialEventType={contactIntent} />}
       {page === "gallery" && <Gallery go={go} />}
       {page === "about" && <About go={go} />}

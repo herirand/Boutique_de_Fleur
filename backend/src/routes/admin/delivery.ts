@@ -1,4 +1,4 @@
-// NOUVEAU : gestion admin des zones de livraison et de leurs quartiers.
+// gestion admin des zones de livraison et de leurs quartiers.
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { query, queryOne } from '../../db/query.js'

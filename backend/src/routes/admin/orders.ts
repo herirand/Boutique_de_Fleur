@@ -1,4 +1,4 @@
-// NOUVEAU : suivi admin des commandes, statuts et paiements.
+// suivi admin des commandes, statuts et paiements.
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { authenticate } from '../../lib/auth.js'

@@ -1,4 +1,4 @@
-// NOUVEAU : CRUD admin des produits, variantes et associations d'images.
+// CRUD admin des produits, variantes et associations d'images.
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { queryOne, queryOneWithClient, queryWithClient, withTransaction } from '../../db/query.js'
@@ -322,7 +322,7 @@ export const adminProductRoutes: FastifyPluginAsync = async (app) => {
     reply.code(204).send()
   })
 
-  // NOUVEAU : options Couleur/Forme propres au produit (surcharges + héritage global).
+  // options Couleur/Forme propres au produit (surcharges + héritage global).
   app.get('/:id/choices', async (request) => {
     const { id } = idParamSchema.parse(request.params)
     await productSlugById(id)

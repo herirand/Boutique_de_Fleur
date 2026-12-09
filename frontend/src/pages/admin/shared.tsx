@@ -1,4 +1,3 @@
-// NOUVEAU : primitives partagées de l'administration connectée.
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { apiErrorMessage, apiFetch } from '@/lib/api'
 

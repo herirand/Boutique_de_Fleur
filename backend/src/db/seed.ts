@@ -1,4 +1,4 @@
-// NOUVEAU : seed idempotent depuis la config et les photos du storefront.
+// seed idempotent depuis la config et les photos du storefront.
 import { copyFile, mkdir, readFile, readdir } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import type { PoolClient } from 'pg'
@@ -30,6 +30,9 @@ interface FrontendConfig {
     hours: string
     instagram: string
     facebook: string
+    // NOUVEAU : coordonnées MVola optionnelles issues de la configuration.
+    mvolaNumber?: string | null
+    mvolaName?: string | null
   }
   delivery: {
     retraitGratuit: boolean
@@ -439,14 +442,17 @@ async function main() {
       client,
       `INSERT INTO site_settings (
         id, shop_name, address, hours_fr, hours_en, instagram, facebook, whatsapp_number,
+        mvola_number, mvola_name,
         currency, vase_price_ariary, sur_mesure_min_ariary, pickup_free, default_locale
-      ) VALUES (1, $1, $2, $3, $4, $5, $6, $7, 'MGA', $8, $9, $10, 'fr')
+      ) VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, 'MGA', $10, $11, $12, 'fr')
       ON CONFLICT (id) DO UPDATE SET
         hours_fr = COALESCE(site_settings.hours_fr, EXCLUDED.hours_fr),
         hours_en = COALESCE(site_settings.hours_en, EXCLUDED.hours_en),
         instagram = COALESCE(site_settings.instagram, EXCLUDED.instagram),
         facebook = COALESCE(site_settings.facebook, EXCLUDED.facebook),
         whatsapp_number = COALESCE(site_settings.whatsapp_number, EXCLUDED.whatsapp_number),
+        mvola_number = COALESCE(site_settings.mvola_number, EXCLUDED.mvola_number),
+        mvola_name = COALESCE(site_settings.mvola_name, EXCLUDED.mvola_name),
         vase_price_ariary = CASE WHEN site_settings.vase_price_ariary = 0
           THEN EXCLUDED.vase_price_ariary ELSE site_settings.vase_price_ariary END,
         sur_mesure_min_ariary = CASE WHEN site_settings.sur_mesure_min_ariary = 0
@@ -459,6 +465,8 @@ async function main() {
         config.shop.instagram,
         config.shop.facebook,
         config.whatsappNumber,
+        config.shop.mvolaNumber ?? null,
+        config.shop.mvolaName ?? null,
         config.vasePrice,
         config.surMesureMin,
         config.delivery.retraitGratuit,
@@ -565,7 +573,7 @@ async function main() {
       )
     }
 
-    // NOUVEAU : options "Couleur" / "Forme" des cartes produit (idempotent).
+    // options "Couleur" / "Forme" des cartes produit (idempotent).
     const choiceOptions: Array<{ kind: 'color' | 'shape'; labelFr: string; sortOrder: number }> = [
       { kind: 'color', labelFr: 'Chaudes (ocre / jaune / orange)', sortOrder: 1 },
       { kind: 'color', labelFr: 'Froides (violet / bleu)', sortOrder: 2 },

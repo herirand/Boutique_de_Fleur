@@ -1,4 +1,3 @@
-// NOUVEAU : réglages de la boutique et coordonnées publiques.
 import { useEffect, useState } from 'react'
 import type { ApiSettings } from '@/api/types'
 import { apiErrorMessage, apiFetch } from '@/lib/api'
@@ -13,6 +12,9 @@ type SettingsForm = {
   facebook: string
   whatsappNumber: string
   email: string
+  // NOUVEAU : coordonnées MVola affichées au checkout et sur la confirmation.
+  mvolaNumber: string
+  mvolaName: string
   currency: string
   vasePriceAriary: string
   surMesureMinAriary: string
@@ -29,6 +31,9 @@ const emptyForm: SettingsForm = {
   facebook: '',
   whatsappNumber: '',
   email: '',
+  // NOUVEAU : coordonnées MVola.
+  mvolaNumber: '',
+  mvolaName: '',
   currency: 'MGA',
   vasePriceAriary: '0',
   surMesureMinAriary: '0',
@@ -46,6 +51,9 @@ function toForm(settings: ApiSettings): SettingsForm {
     facebook: settings.facebook ?? '',
     whatsappNumber: settings.whatsappNumber ?? '',
     email: settings.email ?? '',
+    // NOUVEAU : coordonnées MVola.
+    mvolaNumber: settings.mvolaNumber ?? '',
+    mvolaName: settings.mvolaName ?? '',
     currency: settings.currency,
     vasePriceAriary: String(settings.vasePriceAriary),
     surMesureMinAriary: String(settings.surMesureMinAriary),
@@ -98,6 +106,11 @@ export function SettingsPanel() {
           instagram: form.instagram || null,
           facebook: form.facebook || null,
           whatsappNumber: form.whatsappNumber || null,
+          // MODIFIÉ : l'e-mail était édité mais jamais envoyé au backend.
+          email: form.email || null,
+          // NOUVEAU : coordonnées MVola.
+          mvolaNumber: form.mvolaNumber || null,
+          mvolaName: form.mvolaName || null,
           currency: form.currency,
           vasePriceAriary: Number(form.vasePriceAriary || 0),
           surMesureMinAriary: Number(form.surMesureMinAriary || 0),
@@ -193,6 +206,23 @@ export function SettingsPanel() {
           <input
             value={form.email}
             onChange={(event) => update('email', event.target.value)}
+          />
+        </label>
+        {/* NOUVEAU : coordonnées MVola utilisées au checkout et sur la confirmation. */}
+        <label>
+          Numéro MVola
+          <input
+            value={form.mvolaNumber}
+            onChange={(event) => update('mvolaNumber', event.target.value)}
+            placeholder="034 00 000 00"
+          />
+        </label>
+        <label>
+          Titulaire du compte MVola
+          <input
+            value={form.mvolaName}
+            onChange={(event) => update('mvolaName', event.target.value)}
+            placeholder="Nom affiché sur le compte"
           />
         </label>
         <label>

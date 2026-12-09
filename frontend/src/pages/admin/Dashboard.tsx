@@ -1,4 +1,3 @@
-// NOUVEAU : tableau de bord alimenté par les commandes, devis et produits réels.
 import type { ApiOrder, ApiQuote } from '@/api/types'
 import { useShop } from '@/context/ShopContext'
 import { adminDate, adminMoney, AdminLoading, AdminNotice, useAdminList } from './shared'

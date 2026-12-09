@@ -1,4 +1,4 @@
-// NOUVEAU : agrégation des routes d'administration.
+// agrégation des routes d'administration.
 import type { FastifyPluginAsync } from 'fastify'
 import { adminCategoryRoutes } from './categories.js'
 import { adminContactOptionRoutes } from './contact-options.js'

@@ -93,9 +93,7 @@ footer>div {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  /*  : barre de nav entièrement transparente (fond, flou d'arrière-plan et filet bas retirés) */
-  background: rgba(255, 255, 255, .92);
-  /*  : transition douce pour l'apparition du fond blanc au survol de la barre */
+  background: #eee8dc;
   transition: background-color .35s ease;
 }
 
@@ -211,11 +209,12 @@ footer button {
 
 .menuButton {
   display: none;
-@media (max-width: 768px) {
-  .menuButton {
-    display: block;
+
+  @media (max-width: 768px) {
+    .menuButton {
+      display: block;
+    }
   }
-}
 }
 
 .selectedBold {
@@ -1036,15 +1035,18 @@ textarea:focus {
 
 footer {
   background: var(--color-coal);
-@media (max-width: 640px) {
-  footer {
-    grid-template-columns: 1fr;
-    gap: 30px;
+
+  @media (max-width: 640px) {
+    footer {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    footer>div {
+      grid-column: 1 / -1;
+    }
   }
-  footer>div {
-    grid-column: 1 / -1;
-  }
-}
+
   color: #d9d7d0;
   padding: 80px 5vw 25px;
   display: grid;
@@ -1138,20 +1140,23 @@ footer>small {
 }
 
 .editorialHead>p:last-child {
-@media (max-width: 768px) {
-  .contactGrid {
-    grid-template-columns: 1fr;
-    padding: 40px 20px;
+  @media (max-width: 768px) {
+    .contactGrid {
+      grid-template-columns: 1fr;
+      padding: 40px 20px;
+    }
+
+    .contactGrid aside h3 {
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .contactGrid aside p {
+      font-size: 14px;
+      line-height: 1.6;
+    }
   }
-  .contactGrid aside h3 {
-    margin-top: 20px;
-    font-size: 14px;
-  }
-  .contactGrid aside p {
-    font-size: 14px;
-    line-height: 1.6;
-  }
-}
+
   align-self: end;
   line-height: 1.8;
   max-width: 500px;
@@ -1427,6 +1432,112 @@ textarea {
   margin-bottom: 20px;
 }
 
+/* NOUVEAU : instructions MVola et boutons de copie. */
+.paymentInfo {
+  background: #f4ede2;
+  border: 1px solid #d6c8b4;
+  padding: 22px;
+  margin: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paymentInfoHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.paymentInfoHead b {
+  font: 400 20px var(--font-serif);
+}
+
+.paymentBadge {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  background: var(--color-coal);
+  color: white;
+  padding: 5px 9px;
+}
+
+.paymentInfo p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5d5a52;
+}
+
+.paymentInfo small {
+  color: #6f6b62;
+}
+
+.paymentNumberRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.paymentNumberRow strong {
+  font: 400 28px var(--font-serif);
+  letter-spacing: .04em;
+}
+
+.copyButton {
+  border: 1px solid var(--color-coal);
+  background: transparent;
+  color: var(--color-coal);
+  padding: 7px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.copyButton:hover {
+  background: var(--color-coal);
+  color: white;
+}
+
+.paymentHint {
+  font-size: 13px;
+  color: #7a766c;
+}
+
+.paymentWhatsApp {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.keepReference {
+  background: #ebe4d9;
+  border: 1px solid #c5beb2;
+  padding: 24px;
+  margin-bottom: 28px;
+  min-width: min(540px, 90vw);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.keepReference b {
+  font: 400 22px var(--font-serif);
+}
+
+.keepReference p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5d5a52;
+  margin: 0;
+}
+
+.copyReferenceButton {
+  padding: 10px 18px;
+  font-size: 13px;
+}
+
 .summary {
   background: #ebe4d9;
   padding: 35px;
@@ -1554,6 +1665,189 @@ textarea {
 .orderRef span {
   font-size: 13px;
   color: #777;
+}
+
+.orderRefValue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* NOUVEAU : page de suivi des commandes par e-mail. */
+.trackOrder {
+  padding: 75px 5vw 120px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.trackForm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #ebe4d9;
+  padding: 30px;
+  margin-bottom: 45px;
+}
+
+.trackForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.trackActions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.trackResults h2 {
+  font: 400 30px var(--font-serif);
+  margin-bottom: 22px;
+}
+
+.trackCard {
+  background: white;
+  border: 1px solid #d8d1c5;
+  padding: 26px;
+  margin-bottom: 20px;
+}
+
+.trackCard header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e3ddd3;
+  padding-bottom: 16px;
+}
+
+.trackLabel {
+  display: block;
+  font-size: 12px;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 5px;
+}
+
+.trackStatus {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 6px 10px;
+  background: #ece4d8;
+  color: var(--color-coal);
+}
+
+.trackStatus-preparing {
+  background: #e4dccb;
+}
+
+.trackStatus-confirmed {
+  background: var(--color-sage);
+  color: white;
+}
+
+.trackMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 16px 0;
+  font-size: 14px;
+  color: #6b6b64;
+  align-items: center;
+}
+
+.trackMeta strong {
+  margin-left: auto;
+  font: 400 20px var(--font-serif);
+  color: var(--color-coal);
+}
+
+.trackDelivery {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 14px;
+}
+
+.trackItems {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  border-top: 1px solid #e3ddd3;
+}
+
+.trackItems li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eee9e1;
+}
+
+.trackItems b {
+  display: block;
+  font: 400 17px var(--font-serif);
+  margin-bottom: 3px;
+}
+
+.trackItems small {
+  display: block;
+  color: #777;
+  font-size: 13px;
+}
+
+.trackItems li>strong {
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.trackEmpty {
+  background: #ece4d8;
+  padding: 28px;
+  border: 1px solid #d6c8b4;
+}
+
+.trackEmpty b {
+  display: block;
+  font: 400 24px var(--font-serif);
+  margin-bottom: 8px;
+}
+
+.trackEmpty p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5d5a52;
+}
+
+@media (max-width: 640px) {
+  .trackOrder {
+    padding: 55px 5vw 90px;
+  }
+
+  .trackForm {
+    padding: 22px;
+  }
+
+  .trackCard {
+    padding: 20px;
+  }
+
+  .trackMeta strong {
+    margin-left: 0;
+  }
+
+  .keepReference {
+    min-width: 0;
+    width: 100%;
+  }
 }
 
 .login {
@@ -2342,7 +2636,7 @@ textarea {
     height: 80px;
   }
 
-  .cartLine > strong,
+  .cartLine>strong,
   .remove {
     grid-column: 2;
     justify-self: start;
@@ -2399,6 +2693,7 @@ textarea {
 
 /* MODIFIÉ : cibles tactiles, typo et confort mobile sur les pages clés */
 @media (max-width: 900px) {
+
   .nav button,
   footer button,
   .prodDrop button,
@@ -2699,12 +2994,88 @@ textarea {
     height: 82px;
   }
 
-  .cartLine > strong,
+  .cartLine>strong,
   .cartLine .remove {
     grid-column: 2;
   }
 
   .productInfo input[type="number"] {
     min-height: 40px;
+  }
+}
+
+.cardToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--color-ivory), var(--color-coal) 10%);
+  border: 1px solid color-mix(in srgb, var(--color-coal) 20%, transparent);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all .2s ease;
+}
+
+.cardToggle input {
+  display: none;
+}
+
+.cardToggle:hover {
+  background: color-mix(in srgb, var(--color-ivory), var(--color-coal) 15%);
+  border-color: color-mix(in srgb, var(--color-coal) 25%, transparent);
+}
+
+.cardToggle:focus-visible {
+  outline: 2px solid var(--color-coal);
+  outline-offset: 2px;
+  border-radius: 20px;
+}
+
+.cardMessageField {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--color-ivory);
+  border: 1px solid color-mix(in srgb, var(--color-coal) 20%, transparent);
+  border-radius: 10px;
+}
+
+.cardMessageField textarea {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  resize: vertical;
+}
+
+.cardMessageField textarea:focus {
+  outline: none;
+  border-bottom: 1px solid var(--color-coal);
+}
+
+.cardMessageCount {
+  margin-top: 8px;
+  text-align: right;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-coal) 60%, transparent);
+}
+
+@media (max-width: 767px) {
+  .cardToggle {
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+
+  .cardMessageField {
+    margin-top: 8px;
+    padding: 10px 12px;
+  }
+
+  .cardMessageField textarea {
+    font-size: 13px;
   }
 }

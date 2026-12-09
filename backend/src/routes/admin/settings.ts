@@ -1,4 +1,4 @@
-// NOUVEAU : lecture et mise à jour des réglages uniques du site.
+// lecture et mise à jour des réglages uniques du site.
 import type { FastifyPluginAsync } from 'fastify'
 import { queryOne } from '../../db/query.js'
 import { authenticate } from '../../lib/auth.js'
@@ -26,6 +26,9 @@ export const adminSettingsRoutes: FastifyPluginAsync = async (app) => {
       ['facebook', 'facebook'],
       ['whatsappNumber', 'whatsapp_number'],
       ['email', 'email'],
+      // NOUVEAU : coordonnées MVola.
+      ['mvolaNumber', 'mvola_number'],
+      ['mvolaName', 'mvola_name'],
       ['currency', 'currency'],
       ['vasePriceAriary', 'vase_price_ariary'],
       ['surMesureMinAriary', 'sur_mesure_min_ariary'],

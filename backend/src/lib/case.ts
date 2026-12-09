@@ -1,4 +1,4 @@
-// NOUVEAU : conversion snake_case PostgreSQL vers camelCase pour l'API.
+// conversion snake_case PostgreSQL vers camelCase pour l'API.
 export function camelToSnake(value: string): string {
   return value.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
 }

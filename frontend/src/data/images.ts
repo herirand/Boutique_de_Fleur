@@ -1,5 +1,3 @@
-// résolution des photos locales de l'atelier
-//  : accepte tous les fichiers de src/imports, sans limiter l'extension
 const files = import.meta.glob("/src/imports/*", {
   eager: true,
   query: "?url",
@@ -9,10 +7,8 @@ const files = import.meta.glob("/src/imports/*", {
 const normalize = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
 
-//  : compare les noms sans tenir compte de l'extension
 const withoutExtension = (value: string) => value.replace(/\.[^./]+$/, "")
 
-//  : en cas de doublon, privilégie les formats web récents
 const extensionPriority = [
   ".avif",
   ".webp",
@@ -33,7 +29,6 @@ const extensionRank = (path: string) => {
   return rank === -1 ? extensionPriority.length : rank
 }
 
-//  : retrouve une photo par son nom, sans se soucier des accents ni de l'extension
 export function photo(name: string): string {
   const target = normalize(withoutExtension(name))
   const matches = Object.entries(files)

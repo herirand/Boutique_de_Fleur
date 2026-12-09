@@ -1,4 +1,4 @@
-// MODIFIÉ : pied de page alimenté par les réglages de l'API.
+// pied de page alimenté par les réglages de l'API.
 import type { Page } from "@/types"
 import { useShop } from "@/context/ShopContext"
 
@@ -50,7 +50,7 @@ export default function Footer({ go }: { go: (p: Page) => void }) {
       <div>
         <b>Explorer</b>
         <button onClick={() => go("home")}>Boutique</button>
-        {/* MODIFIÉ : accès direct à la page Actualité depuis le pied de page */}
+        {/* accès direct à la page Actualité depuis le pied de page */}
         <button onClick={() => go("nouveautes")}>Actualité</button>
         <button onClick={() => go("about")}>À propos</button>
         <button onClick={() => go("gallery")}>Galerie</button>
@@ -66,8 +66,8 @@ export default function Footer({ go }: { go: (p: Page) => void }) {
       <div>
         <b>Informations</b>
         <button onClick={() => goToHomeSection("#faq")}>FAQ</button>
-        {/* NOUVEAU : accès au suivi de commande par référence et e-mail. */}
-        <button onClick={() => go("confirmation")}>Suivre ma commande</button>
+        {/* MODIFIÉ : accès au suivi de commande par e-mail, référence facultative. */}
+        <button onClick={() => go("suivi")}>Suivre ma commande</button>
         <button onClick={() => go("delivery")}>Livraison & retrait</button>
         <button onClick={() => go("legal")}>Mentions légales</button>
         <button onClick={() => go("privacy")}>Confidentialité</button>

@@ -1,4 +1,3 @@
-// MODIFIÉ : page Actualité — sélection de créations issues de l'API, sans saison.
 import { useShop } from "@/context/ShopContext"
 import { primaryImage, primaryVariant, productCardTitle } from "@/lib/catalog"
 import { mediaUrl } from "@/lib/media"

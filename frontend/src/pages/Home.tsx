@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react"
-// MODIFIÉ : accueil alimenté par l'API et le panier à variantes.
 import type { Page } from "@/types"
 import type { ApiProduct } from "@/api/types"
 import type { NewCartLine } from "@/context/CartContext"
@@ -22,7 +21,6 @@ export default function Home({
   const logoRef = useRef<HTMLParagraphElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
-  //  : déplace le titre logo dans la barre de nav, à la place du logo actuel
   useEffect(() => {
     const logo = logoRef.current
     const wordmark = document.querySelector<HTMLElement>(".header .wordmark")
@@ -37,7 +35,6 @@ export default function Home({
       ? parseFloat(getComputedStyle(wordmark).fontSize) || 17
       : 17
 
-    //  : le logo de la navbar est masqué tant qu'on est sur l'écran logo
     if (wordmark) {
       wordmark.style.opacity = "0"
       wordmark.style.pointerEvents = "none"
@@ -49,11 +46,8 @@ export default function Home({
       ticking = true
       requestAnimationFrame(() => {
         const scrollY = window.scrollY
-        //  : progression plus lente (110vh au lieu de 60vh)
         const p = Math.min(Math.max(scrollY / (window.innerHeight * 1.1), 0), 1)
-        // easing ease-in-out
         const ep = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
-        //  : le grand logo s'estompe en s'approchant, le logo navbar apparaît à la fin du trajet
         const fadeStart = 0.55
         const arrived = ep > 0.9
 
@@ -77,7 +71,6 @@ export default function Home({
 
         const top = startTop + (endTop - startTop) * ep
         const left = startLeft + (endLeft - startLeft) * ep
-        //  : interpolation de la taille de police pour tomber exactement sur celle de la navbar
         const fontSize = logoBaseSize + (wordmarkSize - logoBaseSize) * ep
 
         logo.style.position = "fixed"
@@ -89,7 +82,6 @@ export default function Home({
         logo.style.pointerEvents = "none"
         logo.style.zIndex = ep > 0.4 ? "50" : "20"
 
-        //  : fondu progressif du grand logo, sans jamais le poser dans la navbar
         const fade = Math.min(
           Math.max((ep - fadeStart) / (0.9 - fadeStart), 0),
           1,
@@ -126,7 +118,6 @@ export default function Home({
     }
   }, [])
 
-  //  : apparition en fondu des titres d'accueil uniquement
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -169,7 +160,6 @@ export default function Home({
 
   return (
     <div className="homePage" ref={rootRef}>
-      {/*  : fond photo fixe partagé par l’écran logo et l’accueil */}
       {heroImage && (
         <img
           src={heroImage}
@@ -181,7 +171,6 @@ export default function Home({
       )}
       <div className="homeFixedShade" aria-hidden="true" />
 
-      {/*  : section logo en tête de page d'accueil, rien d'autre ne change */}
       <section className="logoSection" aria-label="Logo Ifleur">
         <p ref={logoRef} className="logoSectionMark">
           IFLEUR
@@ -213,7 +202,6 @@ export default function Home({
       </section>
 
       <main id="boutique">
-        {/* MODIFIÉ : padding imposé seulement à partir de md, le CSS mobile reprend la main */}
         <section
           className="shopSection !bg-[#eee8dc] md:!px-[3.25vw] md:!pt-28 md:!pb-32"
           id="bouquets"
@@ -226,7 +214,6 @@ export default function Home({
               matin.
             </p>
           </div>
-          {/*  : items-stretch pour que toutes les cartes bouquet aient la même hauteur (uniformité globale) */}
           <div className="grid grid-cols-2 items-stretch gap-5 md:grid-cols-4">
             {bouquets.map((product, index) => (
               <ProductCard
@@ -234,7 +221,6 @@ export default function Home({
                 index={index}
                 add={add}
                 onOpen={openDetail}
-                // MODIFIÉ : cartes bouquet de l'accueil sans description/notes
                 showDescription={false}
                 key={product.id}
               />
@@ -259,7 +245,6 @@ export default function Home({
                 Une composition de saison livrée ou retirée à l’atelier, chaque
                 semaine ou chaque mois.
               </p>
-              {/* MODIFIÉ : menu supprimé — le type est choisi dans le formulaire, avec présélection « Abonnement » */}
               <strong>Sur devis personnalisé</strong>
               <button
                 type="button"
@@ -284,7 +269,6 @@ export default function Home({
           </div>
         </section>
 
-        {/* MODIFIÉ : bande Actualité — une seule grande carte éditoriale, sans achat */}
         <section className="news" id="nouveautes">
           <div className="sectionIntro newsIntro">
             <p className="eyebrow">Actualité</p>
@@ -294,7 +278,6 @@ export default function Home({
               Voir toute l’actualité <Arrow />
             </button>
           </div>
-          {/* MODIFIÉ : une grande carte cliquable remplace les deux planches produits */}
           <button
             type="button"
             className="newsFeature"

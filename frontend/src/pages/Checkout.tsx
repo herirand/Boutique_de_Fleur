@@ -1,4 +1,3 @@
-// MODIFIÉ : commande réelle avec zones API, quantités et redirection confirmation.
 import { useMemo, useState } from "react"
 import type { ApiDeliveryMethod, ApiOrder } from "@/api/types"
 import type { Page } from "@/types"
@@ -6,6 +5,7 @@ import { lineKey, useCart } from "@/context/CartContext"
 import { useShop } from "@/context/ShopContext"
 import { formatPrice } from "@/data/format"
 import { apiErrorMessage, apiFetch } from "@/lib/api"
+import MvolaPaymentInfo from "@/components/MvolaPaymentInfo"
 
 type CheckoutForm = {
   firstName: string
@@ -127,10 +127,8 @@ export default function Checkout({
           items: items.map((line) => ({
             variantId: line.variantId,
             quantity: line.quantity,
-            // NOUVEAU : choix Couleur / Forme transmis au backend (optionnels).
             colorChoice: line.colorChoice || undefined,
             shapeChoice: line.shapeChoice || undefined,
-            // NOUVEAU : message carte transmis au backend (optionnel).
             cardMessage: line.cardMessage || undefined,
           })),
           paymentMethod: form.paymentMethod,
@@ -339,6 +337,14 @@ export default function Checkout({
               <option value="virement">Virement bancaire</option>
             </select>
           </label>
+          {/* NOUVEAU : instructions MVola affichées dès la sélection du moyen de paiement. */}
+          {form.paymentMethod === "mvola" && (
+            <MvolaPaymentInfo
+              number={data.settings.mvolaNumber}
+              name={data.settings.mvolaName}
+              whatsappNumber={data.settings.whatsappNumber}
+            />
+          )}
           <div className="paymentNote">
             Le paiement est confirmé directement avec l’atelier. Aucun numéro de
             carte n’est collecté.
@@ -351,7 +357,6 @@ export default function Checkout({
         <aside className="summary">
           <h2>Votre sélection</h2>
           {items.map((line) => (
-            // NOUVEAU : clé composite pour distinguer deux lignes même variante.
             <div className="cartLine" key={lineKey(line)}>
               {line.image ? (
                 <img src={line.image} alt="" />
@@ -369,7 +374,6 @@ export default function Checkout({
                       .join(" · ")}
                   </small>
                 )}
-                {/* NOUVEAU : message de carte associé à cette ligne. */}
                 {line.cardMessage && <small className="cartCardMessage">Carte : « {line.cardMessage} »</small>}
                 <div className="qty">
                   <button
@@ -393,7 +397,6 @@ export default function Checkout({
               <button
                 type="button"
                 className="remove"
-                // NOUVEAU : retrait par clé composite (pas par variante seule).
                 onClick={() => removeItem(lineKey(line))}
               >
                 Retirer

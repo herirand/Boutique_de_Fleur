@@ -1,4 +1,4 @@
-// NOUVEAU : CRUD admin générique pour les petites tables de contenu.
+// CRUD admin générique pour les petites tables de contenu.
 import type { FastifyPluginAsync } from 'fastify'
 import type { z } from 'zod'
 import { query, queryOne } from '../db/query.js'

@@ -1,4 +1,3 @@
-// MODIFIÉ : page Produits alimentée par l'API, formulaire sur mesure réel.
 import { useState } from "react"
 import type { ApiProduct, ApiQuote } from "@/api/types"
 import type { Page } from "@/types"
@@ -6,7 +5,6 @@ import type { NewCartLine } from "@/context/CartContext"
 import { useShop } from "@/context/ShopContext"
 import { formatPrice } from "@/data/format"
 import { apiErrorMessage, apiFetch } from "@/lib/api"
-import { primaryImage } from "@/lib/catalog"
 import ProductCard from "@/components/ProductCard"
 
 type SurMesureForm = {

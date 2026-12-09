@@ -1,4 +1,4 @@
-// NOUVEAU : normalisation des slugs et noms de fichiers importés.
+// normalisation des slugs et noms de fichiers importés.
 export function slugify(value: string): string {
   return value
     .normalize('NFD')

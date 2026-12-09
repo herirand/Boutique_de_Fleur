@@ -1,4 +1,3 @@
-// NOUVEAU : gestion des emplacements de la galerie.
 import { useState } from 'react'
 import type { ApiGalleryPlacement, ApiMedia } from '@/api/types'
 import { apiErrorMessage, apiFetch } from '@/lib/api'

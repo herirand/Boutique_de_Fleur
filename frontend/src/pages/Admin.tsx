@@ -1,4 +1,3 @@
-// MODIFIÉ : administration connectée avec tous les panneaux de gestion.
 import { useEffect, useState } from 'react'
 import type { Page } from '@/types'
 import { useAuth } from '@/context/AuthContext'

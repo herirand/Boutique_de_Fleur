@@ -1,4 +1,3 @@
-// NOUVEAU : exécution idempotente des migrations SQL.
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { MIGRATIONS_DIR } from '../config/path.js'

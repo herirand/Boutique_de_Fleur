@@ -1,4 +1,4 @@
-// NOUVEAU : CRUD admin des types d'événement et services de contact.
+// CRUD admin des types d'événement et services de contact.
 import type { FastifyPluginAsync } from 'fastify'
 import { createCrudRoutes } from '../../lib/crud.js'
 import {

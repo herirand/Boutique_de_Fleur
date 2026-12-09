@@ -1,4 +1,3 @@
-// NOUVEAU : suivi des commandes, statuts et paiements.
 import { useMemo, useState } from 'react'
 import type { ApiOrder, ApiOrderStatus, ApiPaymentStatus } from '@/api/types'
 import { mediaUrl } from '@/lib/media'
@@ -226,8 +225,8 @@ export function OrdersPanel() {
                     {detail.deliveryMethod === 'pickup'
                       ? 'Retrait à l’atelier'
                       : [detail.deliveryAddress, detail.deliveryNeighborhoodName, detail.deliveryZoneName]
-                          .filter(Boolean)
-                          .join(', ')}
+                        .filter(Boolean)
+                        .join(', ')}
                   </p>
                 </div>
                 <div>
@@ -266,13 +265,11 @@ export function OrdersPanel() {
                       {item.productName}
                       <small>
                         {item.variantLabel} · {item.quantity} × {adminMoney(item.unitPriceAriary)}
-                        {/* NOUVEAU : choix Couleur / Forme de l'article de commande. */}
                         {(item.colorChoice || item.shapeChoice) &&
                           ` · ${[item.colorChoice, item.shapeChoice]
                             .filter(Boolean)
                             .join(" · ")}`}
                       </small>
-                      {/* NOUVEAU : message de carte associé à l'article. */}
                       {item.cardMessage && <small className="adminOrderCard">Carte : « {item.cardMessage} »</small>}
                     </span>
                     <b>{adminMoney(item.lineTotalAriary)}</b>

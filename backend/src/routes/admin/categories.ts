@@ -1,4 +1,4 @@
-// NOUVEAU : CRUD admin des catégories.
+// CRUD admin des catégories.
 import { createCrudRoutes } from '../../lib/crud.js'
 import { categoryCreateSchema, categoryUpdateSchema } from '../../schemas/catalog.js'
 

@@ -1,4 +1,3 @@
-// MODIFIÉ : erreurs métier réutilisables par toutes les routes.
 export class AppError extends Error {
   constructor(
     public statusCode: number,

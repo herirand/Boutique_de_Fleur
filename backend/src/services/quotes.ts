@@ -1,4 +1,4 @@
-// NOUVEAU : création et suivi des demandes de devis.
+// création et suivi des demandes de devis.
 import { query, queryOne, queryOneWithClient, withTransaction } from '../db/query.js'
 import { NotFoundError } from '../lib/app.error.js'
 import type { QuoteFile, QuoteRequest, QuoteStatus } from '../types/domain.js'

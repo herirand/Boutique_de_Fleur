@@ -1,4 +1,4 @@
-// NOUVEAU : validation des routes d'authentification admin.
+// validation des routes d'authentification admin.
 import { z } from 'zod'
 
 export const loginSchema = z.object({

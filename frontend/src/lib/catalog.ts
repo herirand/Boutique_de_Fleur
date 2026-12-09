@@ -1,4 +1,3 @@
-// NOUVEAU : adaptateurs d'affichage entre les produits API et le storefront.
 import type { ApiProduct, ApiVariant } from '@/api/types'
 import { mediaUrl } from '@/lib/media'
 

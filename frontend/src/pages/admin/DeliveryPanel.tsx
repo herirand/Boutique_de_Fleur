@@ -1,4 +1,3 @@
-// NOUVEAU : zones et quartiers de livraison.
 import { useState } from 'react'
 import type { ApiDeliveryNeighborhood, ApiDeliveryZone } from '@/api/types'
 import { apiErrorMessage, apiFetch } from '@/lib/api'

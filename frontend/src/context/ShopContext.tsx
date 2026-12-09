@@ -1,4 +1,3 @@
-// NOUVEAU : charge et expose le catalogue public de l'API à tout le storefront.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { ApiBootstrap, ApiProduct } from '@/api/types'
 import { apiErrorMessage, apiFetch } from '@/lib/api'

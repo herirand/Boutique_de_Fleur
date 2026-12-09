@@ -1,4 +1,4 @@
-// NOUVEAU : typage de l'admin authentifié sur les requêtes Fastify.
+// typage de l'admin authentifié sur les requêtes Fastify.
 import type { AdminUser } from './domain.js'
 
 declare module 'fastify' {

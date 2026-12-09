@@ -1,13 +1,10 @@
-// MODIFIÉ : panier réel avec variantes, choix Couleur/Forme et clé composite.
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 
 export type CartLine = {
   productId: number
   variantId: number
-  // NOUVEAU : choix "Couleur" / "Forme" figés sur la ligne de panier.
   colorChoice: string
   shapeChoice: string
-  // NOUVEAU : message carte personnalisé (normalisé, '' = pas de carte).
   cardMessage: string
   name: string
   detail: string
@@ -17,8 +14,6 @@ export type CartLine = {
   stockQuantity: number | null
 }
 
-// NOUVEAU : à l'ajout, les choix sont optionnels (fiche produit sans sélecteurs) — défaut "".
-// MODIFIÉ : inclut cardMessage optionnel (défaut "") pour distinguer les lignes par message.
 export type NewCartLine = Omit<
   CartLine,
   'quantity' | 'colorChoice' | 'shapeChoice' | 'cardMessage'
@@ -28,12 +23,8 @@ export type NewCartLine = Omit<
   cardMessage?: string
 }
 
-// NOUVEAU : identifiant d'une ligne — variante + couleur + forme (deux couleurs = deux lignes).
-// MODIFIÉ : clé toujours composite (string) — plus de match par variante seule.
 export type CartLineKey = string
 
-// NOUVEAU : helper de clé composite pour fusionner / retirer / mettre à jour une ligne.
-// MODIFIÉ : inclut le message carte normalisé pour séparer les lignes par message.
 export function lineKey(
   line: Pick<CartLine, 'variantId' | 'colorChoice' | 'shapeChoice' | 'cardMessage'>,
 ): string {
@@ -45,7 +36,6 @@ type CartContextValue = {
   count: number
   subtotal: number
   addItem: (item: NewCartLine, quantity: number) => void
-  // MODIFIÉ : setQuantity / removeItem attendent lineKey(line) — jamais un variantId nu.
   setQuantity: (key: CartLineKey, quantity: number) => void
   removeItem: (key: CartLineKey) => void
   clear: () => void
@@ -63,8 +53,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartLine[]>([])
 
   const addItem = (item: NewCartLine, quantity: number) => {
-    // NOUVEAU : normalisation des choix absents (fiche produit) vers "".
-    // MODIFIÉ : normalise aussi le message carte (trim, défaut "") pour fusion par message.
     const normalized = {
       ...item,
       colorChoice: item.colorChoice ?? '',
@@ -85,7 +73,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  // MODIFIÉ : matching strictement par clé composite (variante + couleur + forme).
   const setQuantity = (key: CartLineKey, quantity: number) => {
     setItems((current) =>
       current.map((line) =>

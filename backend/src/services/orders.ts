@@ -1,11 +1,12 @@
-// NOUVEAU : création transactionnelle des commandes et suivi admin.
+// création transactionnelle des commandes et suivi admin.
 import type { PoolClient } from 'pg'
 import { query, queryOne, queryOneWithClient, queryWithClient, withTransaction } from '../db/query.js'
 import { BadRequestError, ConflictError, NotFoundError } from '../lib/app.error.js'
 import { loadProductChoices } from './catalog.js'
-import type { Order, OrderItem, OrderStatusEvent } from '../types/domain.js'
+import type { CustomerOrder, Order, OrderItem, OrderStatusEvent } from '../types/domain.js'
 import type {
   OrderCreateInput,
+  OrderEmailLookupInput,
   OrderListQuery,
   OrderPaymentUpdateInput,
   OrderStatusUpdateInput,
@@ -22,7 +23,6 @@ interface VariantForOrder {
   productActive: boolean
   variantLabel: string
   imagePath: string | null
-  // NOUVEAU : slug de catégorie pour autoriser la carte personnalisée (bouquets).
   categorySlug: string
 }
 
@@ -173,7 +173,7 @@ export async function getOrderByNumber(orderNumber: string): Promise<Order> {
   return orders[0]
 }
 
-// NOUVEAU : lookup public sécurisé par numéro de commande + email.
+// lookup public sécurisé par numéro de commande + email.
 export async function getOrderForCustomer(orderNumber: string, email: string): Promise<Order> {
   const orders = await fetchOrders(
     'WHERE order_number = $1 AND lower(customer_email::text) = lower($2)',
@@ -182,6 +182,46 @@ export async function getOrderForCustomer(orderNumber: string, email: string): P
   )
   if (!orders[0]) throw new NotFoundError('Commande')
   return orders[0]
+}
+
+// NOUVEAU : commandes en cours d'un client par e-mail (référence optionnelle).
+// Les commandes livrées ou annulées sont exclues et aucune donnée personnelle sensible n'est exposée.
+export async function listCustomerOrders(
+  input: OrderEmailLookupInput,
+): Promise<CustomerOrder[]> {
+  const conditions = [
+    'lower(customer_email::text) = lower($1)',
+    "status NOT IN ('delivered', 'cancelled')",
+  ]
+  const params: unknown[] = [input.email.trim()]
+
+  if (input.orderNumber) {
+    params.push(input.orderNumber.trim())
+    conditions.push(`order_number = $${params.length}`)
+  }
+
+  const orders = await fetchOrders(`WHERE ${conditions.join(' AND ')}`, params)
+
+  return orders.map((order) => ({
+    orderNumber: order.orderNumber,
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    paymentMethod: order.paymentMethod,
+    deliveryMethod: order.deliveryMethod,
+    deliveryZoneName: order.deliveryZoneName,
+    totalAriary: order.totalAriary,
+    createdAt: order.createdAt,
+    items: order.items.map((item) => ({
+      productName: item.productName,
+      variantLabel: item.variantLabel,
+      quantity: item.quantity,
+      unitPriceAriary: item.unitPriceAriary,
+      lineTotalAriary: item.lineTotalAriary,
+      colorChoice: item.colorChoice,
+      shapeChoice: item.shapeChoice,
+      cardMessage: item.cardMessage,
+    })),
+  }))
 }
 
 export async function listOrders(filters: OrderListQuery): Promise<Order[]> {
@@ -247,7 +287,7 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
     const preparedItems: Array<OrderItem & { variantId: number }> = []
     let subtotal = 0
 
-    // NOUVEAU : options effectives des produits concernés (surcharges ou globales).
+    // options effectives des produits concernés (surcharges ou globales).
     const productIds = [...new Set(variantRows.map((variant) => variant.productId))]
     const productChoices = await loadProductChoices(productIds, client)
 
@@ -257,7 +297,7 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
         throw new BadRequestError(`Produit ou variante indisponible : ${requested.variantId}`, 'VARIANT_UNAVAILABLE')
       }
 
-      // NOUVEAU : le choix doit appartenir aux options actives du produit.
+      // le choix doit appartenir aux options actives du produit.
       const allowedChoices = productChoices.get(variant.productId)
       if (
         requested.colorChoice &&
@@ -278,7 +318,7 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
         )
       }
 
-      // NOUVEAU : carte personnalisée réservée aux produits de la catégorie "bouquets".
+      // carte personnalisée réservée aux produits de la catégorie "bouquets".
       const cardMessage = requested.cardMessage?.trim() ? requested.cardMessage.trim() : null
       if (cardMessage && variant.categorySlug !== 'bouquets') {
         throw new BadRequestError(
@@ -312,10 +352,8 @@ export async function createOrder(input: OrderCreateInput): Promise<Order> {
         quantity: requested.quantity,
         lineTotalAriary: lineTotal,
         imagePath: variant.imagePath,
-        // NOUVEAU : choix "Couleur" / "Forme" transmis depuis le formulaire (null si absent).
         colorChoice: requested.colorChoice ?? null,
         shapeChoice: requested.shapeChoice ?? null,
-        // NOUVEAU : message de carte normalisé (null si absent ou vide).
         cardMessage,
       })
     }

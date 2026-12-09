@@ -1,4 +1,4 @@
-// NOUVEAU : pool PostgreSQL unique partagé par l'application.
+// pool PostgreSQL unique partagé par l'application.
 import pg from 'pg'
 import { env } from '../config/env.js'
 

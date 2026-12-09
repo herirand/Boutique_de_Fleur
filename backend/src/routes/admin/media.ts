@@ -1,4 +1,4 @@
-// NOUVEAU : upload et gestion des médias image.
+// upload et gestion des médias image.
 import { createWriteStream } from 'node:fs'
 import { mkdir, stat, unlink } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'

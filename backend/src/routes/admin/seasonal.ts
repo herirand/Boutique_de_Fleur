@@ -1,4 +1,4 @@
-// NOUVEAU : gestion admin des sélections saisonnières.
+// gestion admin des sélections saisonnières.
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { queryOne, queryWithClient, withTransaction } from '../../db/query.js'
