@@ -45,8 +45,8 @@ export default function Header({
           </button>
           <div className="prodDrop" aria-label="Catégories de produits">
             <button onClick={() => { setProdOpen(false); goSection("bouquets") }}>Bouquets</button>
-            <button onClick={() => { setProdOpen(false); goSection("tiges") }}>Tiges</button>
             <button onClick={() => { setProdOpen(false); goSection("plantes") }}>Plantes</button>
+            <button onClick={() => { setProdOpen(false); goSection("tiges") }}>Tiges</button>
           </div>
         </div>
         <button className="selectedBold" onClick={() => go("nouveautes")}>

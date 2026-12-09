@@ -97,11 +97,6 @@ footer>div {
   transition: background-color .35s ease;
 }
 
-/*  : au survol, TOUTE la barre prend un fond blanc (transition incluse) */
-/* .header:hover { */
-/*   background: rgba(255, 255, 255, .92); */
-/* } */
-
 .wordmark {
   border: 0;
   background: none;

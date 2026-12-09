@@ -193,30 +193,6 @@ export default function Products({
         </div>
       </section>
 
-      <section
-        className="shopSection shopAnchor !bg-[#eee8dc] md:!px-[3.25vw] md:!pt-14 md:!pb-14"
-        id="tiges"
-      >
-        <div className="sectionIntro !mb-16">
-          <p className="eyebrow">La boutique</p>
-          <h2>Tiges</h2>
-          <p>
-            Tiges coupées rares, détaillées à l’unité pour vos propres
-            compositions.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 items-stretch gap-5 md:grid-cols-4">
-          {tiges.map((product, index) => (
-            <ProductCard
-              product={product}
-              index={index}
-              add={add}
-              onOpen={openDetail}
-              key={product.id}
-            />
-          ))}
-        </div>
-      </section>
 
       <section
         className="shopSection shopAnchor !bg-[#eee8dc] md:!px-[3.25vw] md:!pt-14 md:!pb-14"
@@ -231,6 +207,31 @@ export default function Products({
         </div>
         <div className="grid grid-cols-2 items-stretch gap-5 md:grid-cols-4">
           {plantes.map((product, index) => (
+            <ProductCard
+              product={product}
+              index={index}
+              add={add}
+              onOpen={openDetail}
+              key={product.id}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section
+        className="shopSection shopAnchor !bg-[#eee8dc] md:!px-[3.25vw] md:!pt-14 md:!pb-14"
+        id="tiges"
+      >
+        <div className="sectionIntro !mb-16">
+          <p className="eyebrow">La boutique</p>
+          <h2>Tiges</h2>
+          <p>
+            Tiges coupées rares, détaillées à l’unité pour vos propres
+            compositions.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 items-stretch gap-5 md:grid-cols-4">
+          {tiges.map((product, index) => (
             <ProductCard
               product={product}
               index={index}
