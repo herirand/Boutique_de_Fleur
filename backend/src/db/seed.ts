@@ -40,7 +40,7 @@ interface FrontendConfig {
   }
   contact: {
     eventTypes: string[]
-    services: string[]
+    services: { label: string; price: number }[]
   }
   faq: Faq[]
 }
@@ -494,14 +494,45 @@ async function main() {
       ['contact_event_types', config.contact.eventTypes],
       ['contact_services', config.contact.services],
     ] as const) {
-      for (const [index, label] of values.entries()) {
-        await queryWithClient(
-          client,
-          `INSERT INTO ${table} (label_fr, sort_order, is_active)
-           SELECT $1, $2, true
-           WHERE NOT EXISTS (SELECT 1 FROM ${table} WHERE label_fr = $1)`,
-          [label, index],
-        )
+      if (table === 'contact_services') {
+        for (const [index, service] of values.entries()) {
+          await queryWithClient(
+            client,
+            `INSERT INTO ${table} (label_fr, sort_order, is_active, price_ariary)
+             SELECT $1, $2, true, $3
+             WHERE NOT EXISTS (SELECT 1 FROM ${table} WHERE label_fr = $1)`,
+            [service.label, index, service.price],
+          )
+        }
+        // NOUVEAU : crée un montant par défaut si la prestation n'en a aucun.
+        for (const service of values) {
+          if (service.price <= 0) continue
+          const serviceRow = await queryOneWithClient<{ id: number }>(
+            client,
+            `SELECT id FROM contact_services WHERE label_fr = $1 ORDER BY id LIMIT 1`,
+            [service.label],
+          )
+          if (!serviceRow) continue
+          await queryWithClient(
+            client,
+            `INSERT INTO contact_service_price_options (service_id, price_ariary, sort_order, is_active)
+             SELECT $1, $2, 0, true
+             WHERE NOT EXISTS (
+               SELECT 1 FROM contact_service_price_options WHERE service_id = $1
+             )`,
+            [serviceRow.id, service.price],
+          )
+        }
+      } else {
+        for (const [index, label] of values.entries()) {
+          await queryWithClient(
+            client,
+            `INSERT INTO ${table} (label_fr, sort_order, is_active)
+             SELECT $1, $2, true
+             WHERE NOT EXISTS (SELECT 1 FROM ${table} WHERE label_fr = $1)`,
+            [label, index],
+          )
+        }
       }
     }
 

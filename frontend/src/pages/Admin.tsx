@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext'
 import { Dashboard } from './admin/Dashboard'
 import { ProductPanel } from './admin/ProductPanel'
 import { CategoryPanel, ContentPagesPanel, ContactOptionsPanel, FaqPanel } from './admin/CrudPanels'
+import { ContactServicesPanel } from './admin/ContactServicesPanel'
 import { MediaPanel } from './admin/MediaPanel'
 import { GalleryPanel } from './admin/GalleryPanel'
 import { DeliveryPanel } from './admin/DeliveryPanel'
@@ -20,6 +21,7 @@ const tabs = [
   'Galerie',
   'FAQ',
   'Contact',
+  'Prestations',
   'Pages',
   'Livraison',
   'Commandes',
@@ -97,6 +99,8 @@ export default function Admin({ go }: { go: (p: Page) => void }) {
         {tab === 'Galerie' && <GalleryPanel />}
         {tab === 'FAQ' && <FaqPanel />}
         {tab === 'Contact' && <ContactOptionsPanel />}
+        {/* NOUVEAU : page dédiée à la gestion des prix par prestation */}
+        {tab === 'Prestations' && <ContactServicesPanel />}
         {tab === 'Pages' && <ContentPagesPanel />}
         {tab === 'Livraison' && <DeliveryPanel />}
         {tab === 'Commandes' && <OrdersPanel />}

@@ -130,6 +130,28 @@
   grid-template-columns: minmax(140px, 1fr) 80px minmax(180px, auto);
 }
 
+/* NOUVEAU : prestations de contact (4 colonnes) */
+.adminDataTable.adminServiceTable .adminDataTableHead,
+.adminDataTable.adminServiceTable article {
+  grid-template-columns: minmax(150px, 1.5fr) 90px 110px minmax(180px, auto);
+}
+
+/* NOUVEAU : montants multiples d'une prestation (3 colonnes) */
+.adminDataTable.adminPriceTable .adminDataTableHead,
+.adminDataTable.adminPriceTable article {
+  grid-template-columns: minmax(160px, 1fr) minmax(130px, 1fr) minmax(160px, auto);
+}
+
+.adminDataTable.adminPriceTable article input[type="number"] {
+  border: 1px solid #d3d1cb;
+  background: #fff;
+  padding: 8px 10px;
+  min-height: 38px;
+  width: 100%;
+  max-width: 180px;
+  font: inherit;
+}
+
 .adminRowActions button:disabled {
   opacity: 0.4;
   cursor: not-allowed;

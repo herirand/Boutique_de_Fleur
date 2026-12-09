@@ -137,6 +137,23 @@ export interface ContactOption {
   updatedAt: string
 }
 
+// NOUVEAU : montant proposé au choix pour une prestation de contact.
+export interface ContactPriceOption {
+  id: number
+  serviceId: number
+  priceAriary: number
+  sortOrder: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+// NOUVEAU : prestation avec ses montants multiples (livrée au storefront).
+export interface ContactService extends ContactOption {
+  priceAriary: number
+  priceOptions: ContactPriceOption[]
+}
+
 export interface ContentPage {
   id: number
   slug: string

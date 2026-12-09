@@ -9,6 +9,8 @@ import {
 import type {
   Category,
   ContactOption,
+  ContactPriceOption,
+  ContactService,
   ContentPage,
   DeliveryNeighborhood,
   DeliveryZone,
@@ -507,19 +509,46 @@ export async function listFaqs(activeOnly = true): Promise<Faq[]> {
 
 export async function listContactOptions(
   activeOnly = true,
-): Promise<{ eventTypes: ContactOption[]; services: ContactOption[] }> {
+): Promise<{ eventTypes: ContactOption[]; services: ContactService[] }> {
   const filter = activeOnly ? 'WHERE is_active = true' : ''
   const [eventTypes, services] = await Promise.all([
     query<ContactOption>(
       `SELECT id, label_fr, label_en, sort_order, is_active, created_at, updated_at
        FROM contact_event_types ${filter} ORDER BY sort_order, label_fr`,
     ),
-    query<ContactOption>(
-      `SELECT id, label_fr, label_en, sort_order, is_active, created_at, updated_at
+    query<ContactOption & { priceAriary: number }>(
+      `SELECT id, label_fr, label_en, sort_order, is_active, price_ariary, created_at, updated_at
        FROM contact_services ${filter} ORDER BY sort_order, label_fr`,
     ),
   ])
-  return { eventTypes, services }
+
+  // NOUVEAU : charge les montants multiples par prestation puis les regroupe.
+  const serviceIds = services.map((service) => service.id)
+  const priceOptions =
+    serviceIds.length > 0
+      ? await query<ContactPriceOption>(
+          `SELECT id, service_id, price_ariary, sort_order, is_active, created_at, updated_at
+           FROM contact_service_price_options
+           WHERE service_id = ANY($1::bigint[]) ${activeOnly ? 'AND is_active = true' : ''}
+           ORDER BY service_id, sort_order, price_ariary`,
+          [serviceIds],
+        )
+      : []
+
+  const byService = new Map<number, ContactPriceOption[]>()
+  for (const option of priceOptions) {
+    const list = byService.get(option.serviceId) ?? []
+    list.push(option)
+    byService.set(option.serviceId, list)
+  }
+
+  return {
+    eventTypes,
+    services: services.map((service) => ({
+      ...service,
+      priceOptions: byService.get(service.id) ?? [],
+    })),
+  }
 }
 
 export async function listDeliveryZones(activeOnly = true): Promise<DeliveryZone[]> {

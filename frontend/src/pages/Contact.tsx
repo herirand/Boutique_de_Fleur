@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { ApiQuote } from "@/api/types"
+import type { ApiQuote, ApiContactPriceOption, ApiContactService } from "@/api/types"
 import { useShop } from "@/context/ShopContext"
 import { apiErrorMessage, apiFetch } from "@/lib/api"
 
@@ -13,8 +13,14 @@ type QuoteForm = {
   location: string
   guestCount: string
   budget: string
-  service: string
   message: string
+}
+
+// NOUVEAU : une sélection porte un montant précis et sa quantité.
+type ServiceSelection = {
+  service: ApiContactService
+  option: ApiContactPriceOption
+  quantity: number
 }
 
 const emptyForm: QuoteForm = {
@@ -27,9 +33,10 @@ const emptyForm: QuoteForm = {
   location: "",
   guestCount: "",
   budget: "",
-  service: "",
   message: "",
 }
+
+const MAX_QUANTITY = 99
 
 export default function Contact({ initialEventType }: { initialEventType?: string }) {
   const { data } = useShop()
@@ -40,6 +47,8 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
   const [error, setError] = useState("")
   const [reference, setReference] = useState("")
 
+  const [selections, setSelections] = useState<ServiceSelection[]>([])
+
   useEffect(() => {
     if (initialEventType) {
       setForm((current) => ({ ...current, eventType: initialEventType }))
@@ -48,8 +57,43 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
 
   if (!data) return null
 
-  const update = (key: keyof QuoteForm, value: string) =>
+  const update = (key: keyof QuoteForm, value: string | number) =>
     setForm((current) => ({ ...current, [key]: value }))
+
+  const formatPrice = (price: number) => {
+    const formatted = price.toLocaleString("fr-MG")
+    return `${formatted} Ariary`
+  }
+
+  // NOUVEAU : quantité courante pour un montant donné.
+  const quantityFor = (optionId: number) =>
+    selections.find((s) => s.option.id === optionId)?.quantity ?? 0
+
+  // NOUVEAU : ajoute, met à jour ou retire une ligne selon la quantité.
+  const setOptionQuantity = (
+    service: ApiContactService,
+    option: ApiContactPriceOption,
+    quantity: number,
+  ) => {
+    const qty = Math.max(0, Math.min(MAX_QUANTITY, quantity))
+    setSelections((current) => {
+      const index = current.findIndex((s) => s.option.id === option.id)
+      if (qty === 0) {
+        return index >= 0 ? current.filter((_, i) => i !== index) : current
+      }
+      if (index >= 0) {
+        const next = [...current]
+        next[index] = { service, option, quantity: qty }
+        return next
+      }
+      return [...current, { service, option, quantity: qty }]
+    })
+  }
+
+  const total = selections.reduce(
+    (sum, s) => sum + s.option.priceAriary * s.quantity,
+    0,
+  )
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -67,9 +111,17 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
       if (form.location) payload.append("location", form.location)
       if (form.guestCount) payload.append("guestCount", form.guestCount)
       if (form.budget) payload.append("budget", form.budget)
-      if (form.service) payload.append("services", form.service)
-      payload.append("message", form.message)
-      payload.append("consent", String(consent))
+      // MODIFIÉ : le consentement est requis par l'API.
+      payload.append("consent", consent ? "true" : "false")
+      // NOUVEAU : détail prestation + montant + quantité pour le devis.
+      selections.forEach((s) => {
+        payload.append(
+          "services",
+          `${s.service.labelFr} — ${formatPrice(s.option.priceAriary)} ×${s.quantity} = ${formatPrice(
+            s.option.priceAriary * s.quantity,
+          )}`,
+        )
+      })
       files.forEach((file) => payload.append("files", file))
 
       const quote = await apiFetch<ApiQuote>("/quotes", {
@@ -81,14 +133,13 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
       setFiles([])
       setConsent(false)
       setReference(quote.reference)
+      setSelections([])
     } catch (caught) {
       setError(apiErrorMessage(caught))
     } finally {
       setSending(false)
     }
   }
-
-  const whatsapp = data.settings.whatsappNumber?.replace(/[^\d+]/g, "")
 
   return (
     <main className="interior contactPage">
@@ -205,7 +256,7 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
           </div>
           <div className="fieldGrid">
             <label>
-              Type d’événement
+              Type d'événement
               <select
                 name="eventType"
                 value={form.eventType}
@@ -213,7 +264,7 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
                 required
               >
                 <option value="" disabled>
-                  Choisir un type d’événement
+                  Choisir un type d'événement
                 </option>
                 {data.contact.eventTypes.map((option) => (
                   <option key={option.id} value={option.labelFr}>
@@ -242,7 +293,7 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
               />
             </label>
             <label>
-              Nombre d’invités <small>facultatif</small>
+              Nombre d'invités <small>facultatif</small>
               <input
                 type="number"
                 min={0}
@@ -257,21 +308,119 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
                 onChange={(event) => update("budget", event.target.value)}
               />
             </label>
-            <label className="wide">
-              Prestations recherchées
-              <select
-                name="services"
-                value={form.service}
-                onChange={(event) => update("service", event.target.value)}
-              >
-                <option value="">Choisir une prestation</option>
-                {data.contact.services.map((option) => (
-                  <option key={option.id} value={option.labelFr}>
-                    {option.labelFr}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="servicesSelector">
+              <h4>Prestations recherchées</h4>
+              <p className="servicesHint">
+                Cochez un ou plusieurs montants, puis ajustez la quantité.
+              </p>
+              <div className="servicesGrid">
+                {data.contact.services.map((service) => {
+                  const options = service.priceOptions
+                  return (
+                    <div key={service.id} className="serviceCard">
+                      <div className="serviceCardContent">
+                        <h5 className="serviceCardName">{service.labelFr}</h5>
+                        {options.length > 0 ? (
+                          <div className="priceOptionList">
+                            {options.map((option) => {
+                              const qty = quantityFor(option.id)
+                              return (
+                                <div
+                                  key={option.id}
+                                  className={
+                                    qty > 0
+                                      ? "priceOptionRow selected"
+                                      : "priceOptionRow"
+                                  }
+                                >
+                                  <div className="priceOptionInfo">
+                                    <span className="priceOptionAmount">
+                                      {formatPrice(option.priceAriary)}
+                                    </span>
+                                    <span className="priceOptionUnit">
+                                      par prestation
+                                    </span>
+                                  </div>
+                                  <div className="priceOptionQty">
+                                    <button
+                                      type="button"
+                                      aria-label="Diminuer la quantité"
+                                      onClick={() =>
+                                        setOptionQuantity(service, option, qty - 1)
+                                      }
+                                      disabled={qty === 0}
+                                    >
+                                      −
+                                    </button>
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      max={MAX_QUANTITY}
+                                      value={qty}
+                                      aria-label={`Quantité ${service.labelFr} ${formatPrice(option.priceAriary)}`}
+                                      onChange={(event) =>
+                                        setOptionQuantity(
+                                          service,
+                                          option,
+                                          parseInt(event.target.value) || 0,
+                                        )
+                                      }
+                                    />
+                                    <button
+                                      type="button"
+                                      aria-label="Augmenter la quantité"
+                                      onClick={() =>
+                                        setOptionQuantity(service, option, qty + 1)
+                                      }
+                                      disabled={qty >= MAX_QUANTITY}
+                                    >
+                                      +
+                                    </button>
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        ) : (
+                          <p className="serviceCardEmpty">Prix sur demande</p>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+              {selections.length > 0 ? (
+                <div className="selectionRecap">
+                  <h4>Récapitulatif de votre sélection</h4>
+                  <div className="recapItems">
+                    {selections.map((s) => (
+                      <div key={s.option.id} className="recapItem">
+                        <span className="recapItemName">
+                          {s.service.labelFr}
+                          <small>
+                            {formatPrice(s.option.priceAriary)} ×{s.quantity}
+                          </small>
+                        </span>
+                        <span className="recapItemPrice">
+                          {formatPrice(s.option.priceAriary * s.quantity)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="recapTotal">
+                    <span>Total estimé</span>
+                    <strong>{formatPrice(total)}</strong>
+                  </div>
+                  <p className="recapNote">
+                    Estimation indicative : l’atelier confirme le devis final.
+                  </p>
+                </div>
+              ) : (
+                <p className="emptyHint">
+                  Sélectionnez un montant ci-dessus pour voir le total.
+                </p>
+              )}
+            </div>
             <label className="wide">
               Décrivez votre projet
               <textarea
@@ -282,13 +431,15 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
               />
             </label>
             <label className="wide upload">
-              Images d’inspiration <small>5 fichiers maximum</small>
+              Images d'inspiration <small>5 fichiers maximum</small>
               <input
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp,image/avif,image/gif,application/pdf"
                 onChange={(event) =>
-                  setFiles(Array.from(event.target.files ?? []).slice(0, 5))
+                  setFiles(
+                    Array.from(event.target.files ?? []).slice(0, 5),
+                  )
                 }
               />
             </label>
@@ -310,7 +461,11 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
             </p>
           )}
           {error && <p className="formError">{error}</p>}
-          <button type="submit" className="button dark" disabled={sending}>
+          <button
+            type="submit"
+            className="button dark"
+            disabled={sending}
+          >
             {sending ? "Envoi…" : "Envoyer ma demande de devis"}
           </button>
         </form>

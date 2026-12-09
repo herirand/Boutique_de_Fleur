@@ -154,9 +154,28 @@ export const contactOptionCreateSchema = z.object({
   labelEn: optionalText,
   sortOrder: optionalOrder,
   isActive: optionalBoolean,
+  priceAriary: z.coerce.number().int().min(0).optional(),
 })
 
 export const contactOptionUpdateSchema = contactOptionCreateSchema.partial()
+
+// NOUVEAU : validation des montants multiples d'une prestation de contact.
+export const contactPriceOptionCreateSchema = z.object({
+  priceAriary: z.coerce.number().int().min(0).max(2_000_000_000),
+  sortOrder: optionalOrder,
+  isActive: optionalBoolean,
+})
+
+export const contactPriceOptionUpdateSchema = contactPriceOptionCreateSchema.partial()
+
+export const serviceIdParamSchema = z.object({
+  serviceId: z.coerce.number().int().positive(),
+})
+
+export const servicePriceOptionParamSchema = z.object({
+  serviceId: z.coerce.number().int().positive(),
+  id: z.coerce.number().int().positive(),
+})
 
 export const contentPageCreateSchema = z.object({
   slug: slugSchema,

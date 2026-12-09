@@ -40,7 +40,8 @@ export const quoteCreateSchema = z.object({
   location: optionalText(300),
   guestCount: optionalCount,
   budget: optionalText(100),
-  services: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
+  // MODIFIÉ : les lignes de prestation détaillent montant + quantité.
+  services: z.array(z.string().trim().min(1).max(500)).max(100).default([]),
   message: z.string().trim().min(1).max(10_000),
   consent: booleanField.refine((value) => value, 'Le consentement est obligatoire'),
 })

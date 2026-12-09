@@ -114,10 +114,22 @@
       "Autre"
     ],
     "services": [
-      "Bouquets et compositions",
-      "Centres de table",
-      "Décoration de cérémonie",
-      "Installation florale"
+      {
+        "label": "Bouquets et compositions",
+        "price": 50000
+      },
+      {
+        "label": "Centres de table",
+        "price": 30000
+      },
+      {
+        "label": "Décoration de cérémonie",
+        "price": 70000
+      },
+      {
+        "label": "Installation florale",
+        "price": 60000
+      }
     ]
   },
   "faq": [

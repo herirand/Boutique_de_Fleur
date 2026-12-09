@@ -339,7 +339,13 @@ export function FaqPanel() {
   )
 }
 
-type ContactRow = { id: number; labelFr: string; sortOrder: number; isActive: boolean }
+type ContactRow = {
+  id: number
+  labelFr: string
+  labelEn: string | null
+  sortOrder: number
+  isActive: boolean
+}
 
 function ContactOptionPanel({ title, path }: { title: string; path: string }) {
   return (
@@ -375,10 +381,6 @@ export function ContactOptionsPanel() {
       <ContactOptionPanel
         title="Types d’événement"
         path="/admin/contact-options/event-types"
-      />
-      <ContactOptionPanel
-        title="Prestations"
-        path="/admin/contact-options/services"
       />
     </div>
   )

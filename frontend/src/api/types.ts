@@ -114,13 +114,30 @@ export type ApiContactOption = {
   labelEn: string | null
   sortOrder: number
   isActive: boolean
+  priceAriary: number
   createdAt: string
   updatedAt: string
 }
 
+// NOUVEAU : montant sélectionnable d'une prestation de contact.
+export type ApiContactPriceOption = {
+  id: number
+  serviceId: number
+  priceAriary: number
+  sortOrder: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+// NOUVEAU : prestation de contact enrichie de ses montants multiples.
+export type ApiContactService = ApiContactOption & {
+  priceOptions: ApiContactPriceOption[]
+}
+
 export type ApiContactOptions = {
   eventTypes: ApiContactOption[]
-  services: ApiContactOption[]
+  services: ApiContactService[]
 }
 
 // option de personnalisation "Couleur" ou "Forme" renvoyée par /api/bootstrap.

@@ -3074,3 +3074,244 @@ textarea {
     font-size: 13px;
   }
 }
+
+/*  : grille responsive des prestations sur la page contact */
+.servicesGrid {
+  display: grid;
+  gap: 16px;
+}
+
+/*  : 1 colonne mobile, 2 colonnes tablette, 3 colonnes desktop */
+@media (min-width: 640px) {
+  .servicesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .servicesGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* carte de service */
+.serviceCard {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.serviceCard:hover {
+  border-color: #a78bfa;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+}
+
+.serviceCardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.serviceCardName {
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--color-coal);
+}
+
+/* NOUVEAU : liste des montants proposés dans une carte prestation */
+.priceOptionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.priceOptionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f8f5ef;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  transition: border-color .2s, background .2s;
+}
+
+.priceOptionRow.selected {
+  border-color: #a78bfa;
+  background: #f3f0ff;
+}
+
+.priceOptionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.priceOptionAmount {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--color-coal);
+}
+
+.priceOptionUnit {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #888;
+}
+
+.priceOptionQty {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.priceOptionQty button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d6cfc2;
+  border-radius: 50%;
+  background: white;
+  color: var(--color-coal);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+
+.priceOptionQty button:hover:not(:disabled) {
+  border-color: #a78bfa;
+  color: #7c3aed;
+}
+
+.priceOptionQty button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.priceOptionQty input {
+  width: 42px;
+  height: 30px;
+  background: transparent;
+  border: none;
+  text-align: center;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--color-coal);
+  -moz-appearance: textfield;
+}
+
+.priceOptionQty input::-webkit-outer-spin-button,
+.priceOptionQty input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.serviceCardEmpty {
+  font-size: 13px;
+  color: #888;
+  font-style: italic;
+}
+
+.servicesHint {
+  margin: 4px 0 16px;
+  font-size: 13px;
+  color: #777;
+}
+
+/* indication quand aucune sélection */
+.emptyHint {
+  padding: 24px;
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+}
+
+/* recapitulatif de sélection */
+.selectionRecap {
+  background: #f8f5ef;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 24px;
+}
+
+.recapItems {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.recapItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.recapItem:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.recapItemName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  color: var(--color-coal);
+}
+
+.recapItemName small {
+  font-size: 12px;
+  color: #888;
+}
+
+.recapItemPrice {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-coal);
+}
+
+/* total en haut du recap */
+.recapTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 16px;
+}
+
+.recapTotal .font-serif {
+  font-family: var(--font-serif);
+}
+
+.recapTotal span {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #777;
+}
+
+.recapTotal strong {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--color-coal);
+}
+
+.recapNote {
+  font-size: 13px;
+  color: #777;
+  margin-top: 8px;
+}
