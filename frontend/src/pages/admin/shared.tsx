@@ -10,8 +10,8 @@ export function useAdminList<T>(path: string) {
     setLoading(true)
     setError('')
     try {
-      const rows = await apiFetch<T[]>(path)
-      setItems(rows)
+      const data = await apiFetch<T[] | { items: T[] }>(path)
+      setItems(Array.isArray(data) ? data : data.items ?? [])
     } catch (caught) {
       setError(apiErrorMessage(caught))
     } finally {

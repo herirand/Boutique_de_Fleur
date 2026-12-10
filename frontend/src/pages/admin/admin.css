@@ -617,3 +617,50 @@
     height: 100%;
   }
 }
+
+/* NOUVEAU : devis admin (liste, détail, historique). */
+.adminHeadActions { display: flex; gap: 10px; flex-wrap: wrap; }
+.adminFilters.adminFiltersQuotes { grid-template-columns: minmax(0, 1fr) 240px; }
+.adminBadge, .adminNavBadge {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 8px; min-width: 22px; padding: 2px 8px; border-radius: 999px;
+  background: #efe5d2; color: #6b4a1f; font-size: 11px; line-height: 1.4;
+}
+.adminNavBadge { margin-left: auto; }
+.adminQuoteTable .adminDataTableHead,
+.adminQuoteTable article { grid-template-columns: minmax(140px,1.2fr) minmax(160px,1.4fr) minmax(140px,1.2fr) minmax(150px,1fr) minmax(90px,auto); }
+.adminQuoteTable article.isNew { background: #faf7f1; }
+.adminStatusSelect { width: 100%; border: 1px solid #d3d1cb; background: #fff; min-height: 36px; padding: 0 8px; font: inherit; font-size: 13px; }
+.adminPagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; font-size: 13px; color: #666; }
+.adminQuoteDetailGrid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.adminInlineLinks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.adminInlineLinks .button { padding: 8px 12px; font-size: 12px; }
+.adminMuted { color: #777; font-size: 14px; }
+.adminServiceList { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.adminServiceList li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #f7f5f0; font-size: 14px; }
+.adminServiceList strong { white-space: nowrap; color: #5f5a52; font-weight: 500; }
+.adminFilesRich { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.adminFileCard { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid #e3e0da; background: #fff; text-decoration: none; color: inherit; min-width: 0; }
+.adminFileCard img { width: 56px; height: 56px; object-fit: cover; background: #eee; flex-shrink: 0; }
+.adminFileIcon { width: 56px; height: 56px; display: grid; place-items: center; background: #f1efe9; color: #666; font-size: 12px; flex-shrink: 0; }
+.adminFileMeta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.adminFileMeta strong, .adminFileMeta small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adminFileMeta small { color: #777; font-size: 12px; }
+.adminTimeline { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.adminTimeline li { padding: 10px 12px; border-left: 2px solid #d8d2c8; background: #faf8f4; }
+.adminTimeline span { display: block; color: #777; font-size: 12px; margin-top: 2px; }
+.adminTimeline p { margin: 6px 0 0; font-size: 14px; white-space: pre-wrap; }
+@media (max-width: 1100px) {
+  .adminQuoteDetailGrid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  .adminFilters.adminFiltersQuotes { grid-template-columns: 1fr; }
+  .adminQuoteTable .adminDataTableHead { display: none; }
+  .adminQuoteTable article { grid-template-columns: 1fr; gap: 8px; padding: 14px 0; }
+  .adminPagination { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 700px) {
+  .adminQuoteDetailGrid { grid-template-columns: 1fr; }
+  .adminHeadActions { width: 100%; }
+  .adminHeadActions .button { flex: 1; }
+}

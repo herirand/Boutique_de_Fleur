@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import type { ApiQuote, ApiQuoteListResponse } from '@/api/types'
+import { apiFetch } from '@/lib/api'
 import type { Page } from '@/types'
 import { useAuth } from '@/context/AuthContext'
 import { Dashboard } from './admin/Dashboard'
@@ -32,6 +34,27 @@ const tabs = [
 export default function Admin({ go }: { go: (p: Page) => void }) {
   const { admin, loading, logout } = useAuth()
   const [tab, setTab] = useState('Tableau de bord')
+  const [newQuotes, setNewQuotes] = useState(0)
+
+  // NOUVEAU : badge des nouvelles demandes de devis.
+  useEffect(() => {
+    if (!admin) return
+    let cancelled = false
+    const load = async () => {
+      try {
+        const data = await apiFetch<ApiQuoteListResponse | ApiQuote[]>('/admin/quotes?status=new&limit=1')
+        if (cancelled) return
+        if (Array.isArray(data)) setNewQuotes(data.length)
+        else setNewQuotes(data.total)
+      } catch {
+        if (!cancelled) setNewQuotes(0)
+      }
+    }
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [admin, tab])
 
   useEffect(() => {
     if (!loading && !admin) go('login')
@@ -74,7 +97,8 @@ export default function Admin({ go }: { go: (p: Page) => void }) {
             className={tab === entry ? 'active' : ''}
             onClick={() => setTab(entry)}
           >
-            {entry}
+            <span>{entry}</span>
+            {entry === 'Devis' && newQuotes > 0 && <span className="adminNavBadge">{newQuotes}</span>}
           </button>
         ))}
         <button className="logout" type="button" onClick={() => void disconnect()}>

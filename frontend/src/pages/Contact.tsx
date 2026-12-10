@@ -111,6 +111,7 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
       if (form.location) payload.append("location", form.location)
       if (form.guestCount) payload.append("guestCount", form.guestCount)
       if (form.budget) payload.append("budget", form.budget)
+      payload.append("message", form.message)
       // MODIFIÉ : le consentement est requis par l'API.
       payload.append("consent", consent ? "true" : "false")
       // NOUVEAU : détail prestation + montant + quantité pour le devis.
@@ -281,6 +282,7 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
               Date
               <input
                 type="date"
+                required
                 value={form.eventDate}
                 onChange={(event) => update("eventDate", event.target.value)}
               />
@@ -288,22 +290,25 @@ export default function Contact({ initialEventType }: { initialEventType?: strin
             <label className="wide">
               Lieu
               <input
+                required
                 value={form.location}
                 onChange={(event) => update("location", event.target.value)}
               />
             </label>
             <label>
-              Nombre d'invités <small>facultatif</small>
+              Nombre d'invités
               <input
                 type="number"
                 min={0}
+                required
                 value={form.guestCount}
                 onChange={(event) => update("guestCount", event.target.value)}
               />
             </label>
             <label>
-              Budget estimé <small>facultatif</small>
+              Budget estimé
               <input
+                required
                 value={form.budget}
                 onChange={(event) => update("budget", event.target.value)}
               />

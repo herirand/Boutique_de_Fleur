@@ -60,6 +60,7 @@ export function Dashboard({ openTab }: { openTab: (tab: string) => void }) {
               <span>Client</span>
               <span>Total</span>
               <span>Date</span>
+              <span>Status</span>
             </div>
             {recentOrders.map((order) => (
               <article key={order.id}>
@@ -69,6 +70,7 @@ export function Dashboard({ openTab }: { openTab: (tab: string) => void }) {
                 </span>
                 <span>{adminMoney(order.totalAriary)}</span>
                 <span>{adminDate(order.createdAt)}</span>
+                <span>{order.status}</span>
               </article>
             ))}
           </div>
@@ -96,6 +98,7 @@ export function Dashboard({ openTab }: { openTab: (tab: string) => void }) {
               <span>Client</span>
               <span>Projet</span>
               <span>Date</span>
+              <span>Status</span>
             </div>
             {recentQuotes.map((quote) => (
               <article key={quote.id}>
@@ -103,6 +106,7 @@ export function Dashboard({ openTab }: { openTab: (tab: string) => void }) {
                 <span>{quote.customerName}</span>
                 <span>{quote.eventType ?? 'Projet floral'}</span>
                 <span>{adminDate(quote.createdAt)}</span>
+                <span>{quote.status}</span>
               </article>
             ))}
           </div>

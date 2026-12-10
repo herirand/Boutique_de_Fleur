@@ -3075,23 +3075,18 @@ textarea {
   }
 }
 
+/*  : le bloc prestations occupe toute la largeur du formulaire */
+.servicesSelector {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 /*  : grille responsive des prestations sur la page contact */
 .servicesGrid {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 16px;
-}
-
-/*  : 1 colonne mobile, 2 colonnes tablette, 3 colonnes desktop */
-@media (min-width: 640px) {
-  .servicesGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .servicesGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  align-items: start;
 }
 
 /* carte de service */
@@ -3103,24 +3098,28 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: border-color .2s, box-shadow .2s;
+  min-width: 0;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
 }
 
 .serviceCard:hover {
   border-color: #a78bfa;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+  transform: translateY(-2px);
 }
 
 .serviceCardContent {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .serviceCardName {
   font-weight: 500;
   font-size: 15px;
   color: var(--color-coal);
+  margin: 0;
 }
 
 /* NOUVEAU : liste des montants proposés dans une carte prestation */
@@ -3175,12 +3174,16 @@ textarea {
 .priceOptionQty button {
   width: 30px;
   height: 30px;
+  padding: 0;
   border: 1px solid #d6cfc2;
   border-radius: 50%;
   background: white;
   color: var(--color-coal);
   font-size: 16px;
   line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color .2s, color .2s;
 }
@@ -3197,7 +3200,11 @@ textarea {
 
 .priceOptionQty input {
   width: 42px;
+  min-width: 42px;
   height: 30px;
+  min-height: 30px;
+  padding: 0;
+  margin: 0;
   background: transparent;
   border: none;
   text-align: center;

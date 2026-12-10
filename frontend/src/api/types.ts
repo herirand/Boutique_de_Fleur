@@ -354,6 +354,16 @@ export type ApiQuoteFile = {
   createdAt: string
 }
 
+// NOUVEAU : historique des statuts/notes d'un devis.
+export type ApiQuoteStatusEvent = {
+  id: number
+  quoteRequestId: number
+  status: ApiQuoteStatus
+  note: string | null
+  adminUserId: number | null
+  createdAt: string
+}
+
 export type ApiQuote = {
   id: number
   reference: string
@@ -372,6 +382,15 @@ export type ApiQuote = {
   consent: boolean
   adminNote: string | null
   files: ApiQuoteFile[]
+  statusEvents?: ApiQuoteStatusEvent[]
   createdAt: string
   updatedAt: string
+}
+
+// NOUVEAU : réponse paginée des devis admin.
+export type ApiQuoteListResponse = {
+  items: ApiQuote[]
+  total: number
+  limit: number
+  offset: number
 }
