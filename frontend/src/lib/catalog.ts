@@ -37,7 +37,3 @@ export function productDetailLabel(product: ApiProduct, variant?: ApiVariant): s
   }
   return variant?.labelFr || product.category.labelFr
 }
-
-export function productCategoryLabel(product: ApiProduct): string {
-  return product.category.labelFr
-}

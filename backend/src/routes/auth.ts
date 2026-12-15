@@ -147,13 +147,34 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
         throw new UnauthorizedError('Mot de passe actuel incorrect')
       }
 
-      const passwordHash = await hashPassword(body.newPassword)
-      await query(`UPDATE admin_users SET password_hash = $2 WHERE id = $1`, [request.admin.id, passwordHash])
-      await query(
-        `UPDATE admin_sessions SET revoked_at = now()
-         WHERE admin_user_id = $1 AND revoked_at IS NULL`,
-        [request.admin.id],
-      )
+      // MODIFIÉ : mise à jour transactionnelle du mot de passe et/ou de l'e-mail.
+      await withTransaction(async (client) => {
+        if (body.newPassword) {
+          const passwordHash = await hashPassword(body.newPassword)
+          await queryWithClient(
+            client,
+            `UPDATE admin_users SET password_hash = $2 WHERE id = $1`,
+            [request.admin.id, passwordHash],
+          )
+          // Révocation des sessions après changement de mot de passe.
+          await queryWithClient(
+            client,
+            `UPDATE admin_sessions SET revoked_at = now()
+             WHERE admin_user_id = $1 AND revoked_at IS NULL`,
+            [request.admin.id],
+          )
+        }
+
+        // NOUVEAU : changement d'e-mail du compte admin (ciblé par id).
+        if (body.email && body.email.toLowerCase() !== admin.email.toLowerCase()) {
+          await queryWithClient(
+            client,
+            `UPDATE admin_users SET email = $2 WHERE id = $1`,
+            [request.admin.id, body.email],
+          )
+        }
+      })
+
       reply.code(204).send()
     },
   )

@@ -61,7 +61,6 @@ async function loadOrderItems(orderIds: number[], db?: Db): Promise<Map<number, 
   const map = new Map<number, OrderItem[]>()
   if (orderIds.length === 0) return map
 
-  // MODIFIÉ : les choix "Couleur" / "Forme" et le message de carte sont lus avec la ligne de commande.
   const text = `SELECT id, order_id, product_id, variant_id, product_name, variant_label,
                        unit_price_ariary, quantity, line_total_ariary, image_path,
                        color_choice, shape_choice, card_message
@@ -184,7 +183,7 @@ export async function getOrderForCustomer(orderNumber: string, email: string): P
   return orders[0]
 }
 
-// NOUVEAU : commandes en cours d'un client par e-mail (référence optionnelle).
+// commandes en cours d'un client par e-mail (référence optionnelle).
 // Les commandes livrées ou annulées sont exclues et aucune donnée personnelle sensible n'est exposée.
 export async function listCustomerOrders(
   input: OrderEmailLookupInput,

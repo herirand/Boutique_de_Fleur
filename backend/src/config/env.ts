@@ -28,6 +28,9 @@ const envSchema = z.object({
   ADMIN_EMAIL: z.string().trim().email().max(255).optional(),
   ADMIN_PASSWORD: z.string().min(12).max(200).optional(),
   ADMIN_NAME: z.string().trim().min(1).max(200).default('Administrateur'),
+  QUOTE_WEBHOOK_URL: z.string().url().optional(),
+  QUOTE_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+  QUOTE_RATE_LIMIT_WINDOW: z.string().default('15 minutes'),
 })
 
 const parsed = envSchema.safeParse(process.env)

@@ -8,6 +8,7 @@ import fastifyMultipart from '@fastify/multipart'
 import fastifyStatic from '@fastify/static'
 import fastifySwagger from '@fastify/swagger'
 import fastifySwaggerUi from '@fastify/swagger-ui'
+import rateLimit from '@fastify/rate-limit'
 import { ZodError } from 'zod'
 import { env } from './config/env.js'
 import { UPLOAD_DIR } from './config/path.js'
@@ -45,6 +46,9 @@ export async function buildApp() {
   await app.register(fastifyMultipart, {
     limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   })
+
+  // NOUVEAU : rate-limit désactivé globalement, activé par route.
+  await app.register(rateLimit, { global: false })
 
   await app.register(fastifyStatic, {
     root: UPLOAD_DIR,
@@ -98,12 +102,14 @@ export async function buildApp() {
       })
     }
 
-    if (error instanceof ZodError) {
+    const isZodError = error instanceof ZodError || (error instanceof Error && error.name === 'ZodError' && 'issues' in error)
+    if (isZodError) {
+      const zodError = error as ZodError
       return reply.status(400).send({
         statusCode: 400,
         error: 'VALIDATION_ERROR',
-        message: error.issues.map((issue) => issue.message).join(', '),
-        issues: error.issues.map((issue) => ({
+        message: zodError.issues.map((issue) => issue.message).join(', '),
+        issues: zodError.issues.map((issue) => ({
           path: issue.path.join('.'),
           message: issue.message,
         })),

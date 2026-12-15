@@ -340,6 +340,16 @@ export interface OrderStatusEvent {
 
 export type QuoteStatus = 'new' | 'read' | 'quoted' | 'won' | 'lost' | 'archived'
 
+// NOUVEAU : événement d'historique devis.
+export interface QuoteStatusEvent {
+  id: number
+  quoteRequestId: number
+  status: QuoteStatus
+  note: string | null
+  adminUserId: number | null
+  createdAt: string
+}
+
 export interface QuoteFile {
   id: number
   quoteRequestId: number
@@ -368,6 +378,16 @@ export interface QuoteRequest {
   consent: boolean
   adminNote: string | null
   files: QuoteFile[]
+  // NOUVEAU : historique.
+  statusEvents?: QuoteStatusEvent[]
   createdAt: string
   updatedAt: string
+}
+
+// NOUVEAU : réponse paginée.
+export interface QuoteListResult {
+  items: QuoteRequest[]
+  total: number
+  limit: number
+  offset: number
 }

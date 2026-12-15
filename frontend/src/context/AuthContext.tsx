@@ -14,6 +14,8 @@ type AuthContextValue = {
   loading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  // NOUVEAU : recharge le profil admin après modification du compte.
+  refreshMe: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -24,14 +26,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false
+    // MODIFIÉ : suppression logs debug temporaires.
     const restore = async () => {
-      console.info('[auth-debug] restore start', Boolean(getRefreshToken()))
       if (!getRefreshToken()) {
         setLoading(false)
         return
       }
       const session = await refreshAuthSession()
-      console.info('[auth-debug] restore result', Boolean(session), Boolean(session?.admin), cancelled)
       if (!cancelled) {
         setAdmin(session?.admin ?? null)
         setLoading(false)
@@ -75,8 +76,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  // NOUVEAU : recharge /auth/me (utile après changement d'e-mail).
+  const refreshMe = async () => {
+    const me = await apiFetch<ApiAdmin>('/auth/me')
+    setAdmin(me)
+  }
+
   return (
-    <AuthContext.Provider value={{ admin, loading, login, logout }}>
+    <AuthContext.Provider value={{ admin, loading, login, logout, refreshMe }}>
       {children}
     </AuthContext.Provider>
   )

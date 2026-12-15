@@ -1,7 +1,7 @@
 // création et suivi des demandes de devis.
 import { query, queryOne, queryOneWithClient, withTransaction } from '../db/query.js'
 import { NotFoundError } from '../lib/app.error.js'
-import type { QuoteFile, QuoteRequest, QuoteStatus } from '../types/domain.js'
+import type { QuoteFile, QuoteListResult, QuoteRequest, QuoteStatus, QuoteStatusEvent } from '../types/domain.js'
 import type { QuoteCreateInput, QuoteListQuery, QuoteUpdateInput } from '../schemas/quotes.js'
 
 export interface QuoteUpload {
@@ -41,7 +41,6 @@ const quoteSelect = `SELECT id, reference, status, customer_name, company, email
 async function loadFiles(quoteIds: number[]): Promise<Map<number, QuoteFile[]>> {
   const map = new Map<number, QuoteFile[]>()
   if (quoteIds.length === 0) return map
-
   const rows = await query<QuoteFile>(
     `SELECT id, quote_request_id, storage_path, original_filename, mime_type, byte_size, created_at
      FROM quote_request_files
@@ -49,7 +48,6 @@ async function loadFiles(quoteIds: number[]): Promise<Map<number, QuoteFile[]>> 
      ORDER BY quote_request_id, id`,
     [quoteIds],
   )
-
   for (const file of rows) {
     const list = map.get(file.quoteRequestId) ?? []
     list.push(file)
@@ -58,7 +56,26 @@ async function loadFiles(quoteIds: number[]): Promise<Map<number, QuoteFile[]>> 
   return map
 }
 
-function toQuote(row: QuoteRow, files: QuoteFile[]): QuoteRequest {
+// NOUVEAU : historique des statuts.
+async function loadEvents(quoteIds: number[]): Promise<Map<number, QuoteStatusEvent[]>> {
+  const map = new Map<number, QuoteStatusEvent[]>()
+  if (quoteIds.length === 0) return map
+  const rows = await query<QuoteStatusEvent>(
+    `SELECT id, quote_request_id, status, note, admin_user_id, created_at
+     FROM quote_status_events
+     WHERE quote_request_id = ANY($1::bigint[])
+     ORDER BY quote_request_id, created_at DESC, id DESC`,
+    [quoteIds],
+  )
+  for (const event of rows) {
+    const list = map.get(event.quoteRequestId) ?? []
+    list.push(event)
+    map.set(event.quoteRequestId, list)
+  }
+  return map
+}
+
+function toQuote(row: QuoteRow, files: QuoteFile[], events: QuoteStatusEvent[] = []): QuoteRequest {
   return {
     id: row.id,
     reference: row.reference,
@@ -77,6 +94,7 @@ function toQuote(row: QuoteRow, files: QuoteFile[]): QuoteRequest {
     consent: row.consent,
     adminNote: row.adminNote,
     files,
+    statusEvents: events,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }
@@ -108,17 +126,24 @@ export async function createQuote(input: QuoteCreateInput, files: QuoteUpload[])
         input.company ?? null,
         input.email,
         input.phone,
-        input.eventType ?? null,
-        input.eventDate ?? null,
-        input.location ?? null,
-        input.guestCount ?? null,
-        input.budget ?? null,
+        input.eventType,
+        input.eventDate,
+        input.location,
+        input.guestCount,
+        input.budget,
         input.services,
         input.message,
         input.consent,
       ],
     )
     if (!quote) throw new Error('Création du devis impossible')
+
+    await queryOneWithClient(
+      client,
+      `INSERT INTO quote_status_events (quote_request_id, status, note, admin_user_id)
+       VALUES ($1, $2, $3, NULL)`,
+      [quote.id, quote.status, null],
+    )
 
     const insertedFiles: QuoteFile[] = []
     for (const file of files) {
@@ -133,36 +158,73 @@ export async function createQuote(input: QuoteCreateInput, files: QuoteUpload[])
       if (inserted) insertedFiles.push(inserted)
     }
 
-    return toQuote(quote, insertedFiles)
+    return toQuote(quote, insertedFiles, [{
+      id: 0,
+      quoteRequestId: quote.id,
+      status: quote.status,
+      note: null,
+      adminUserId: null,
+      createdAt: quote.createdAt,
+    }])
   })
 }
 
-export async function listQuotes(filters: QuoteListQuery): Promise<QuoteRequest[]> {
+function buildQuoteWhere(filters: QuoteListQuery): { where: string; params: unknown[] } {
   const conditions: string[] = []
   const params: unknown[] = []
-
   if (filters.status) {
     params.push(filters.status)
     conditions.push(`status = $${params.length}`)
+  } else if (filters.excludeArchived) {
+    conditions.push(`status <> 'archived'`)
   }
   if (filters.search) {
     params.push(`%${filters.search}%`)
-    const param = `$${params.length}`
+    const p = `$${params.length}`
     conditions.push(`(
-      reference ILIKE ${param}
-      OR customer_name ILIKE ${param}
-      OR email::text ILIKE ${param}
-      OR phone ILIKE ${param}
-      OR COALESCE(company, '') ILIKE ${param}
+      reference ILIKE ${p}
+      OR customer_name ILIKE ${p}
+      OR email::text ILIKE ${p}
+      OR phone ILIKE ${p}
+      OR COALESCE(company, '') ILIKE ${p}
+      OR COALESCE(event_type, '') ILIKE ${p}
+      OR COALESCE(location, '') ILIKE ${p}
+      OR COALESCE(budget, '') ILIKE ${p}
+      OR message ILIKE ${p}
+      OR EXISTS (SELECT 1 FROM unnest(services) s WHERE s ILIKE ${p})
     )`)
   }
+  return { where: conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '', params }
+}
 
-  params.push(filters.limit, filters.offset)
-  const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+export async function listQuotes(filters: QuoteListQuery): Promise<QuoteListResult> {
+  const { where, params } = buildQuoteWhere(filters)
+  const countRow = await queryOne<{ total: string }>(
+    `SELECT COUNT(*)::text AS total FROM quote_requests ${where}`,
+    params,
+  )
+  const total = Number(countRow?.total ?? 0)
+
+  const pageParams = [...params, filters.limit, filters.offset]
   const rows = await query<QuoteRow>(
     `${quoteSelect} ${where}
      ORDER BY created_at DESC
-     LIMIT $${params.length - 1} OFFSET $${params.length}`,
+     LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+    pageParams,
+  )
+  const files = await loadFiles(rows.map((row) => row.id))
+  return {
+    items: rows.map((row) => toQuote(row, files.get(row.id) ?? [])),
+    total,
+    limit: filters.limit,
+    offset: filters.offset,
+  }
+}
+
+export async function listAllQuotes(filters: QuoteListQuery): Promise<QuoteRequest[]> {
+  const { where, params } = buildQuoteWhere(filters)
+  const rows = await query<QuoteRow>(
+    `${quoteSelect} ${where} ORDER BY created_at DESC`,
     params,
   )
   const files = await loadFiles(rows.map((row) => row.id))
@@ -173,45 +235,64 @@ export async function getQuoteById(id: number): Promise<QuoteRequest> {
   const row = await queryOne<QuoteRow>(`${quoteSelect} WHERE id = $1`, [id])
   if (!row) throw new NotFoundError('Demande de devis')
   const files = await loadFiles([id])
-  return toQuote(row, files.get(id) ?? [])
+  const events = await loadEvents([id])
+  return toQuote(row, files.get(id) ?? [], events.get(id) ?? [])
 }
 
-export async function updateQuote(id: number, input: QuoteUpdateInput): Promise<QuoteRequest> {
-  const updates: string[] = []
-  const values: unknown[] = []
-  if (input.status !== undefined) {
-    values.push(input.status)
-    updates.push(`status = $${values.length}`)
-  }
-  if (input.adminNote !== undefined) {
-    values.push(input.adminNote)
-    updates.push(`admin_note = $${values.length}`)
-  }
-  if (updates.length === 0) {
-    return getQuoteById(id)
-  }
+export async function updateQuote(
+  id: number,
+  input: QuoteUpdateInput,
+  adminUserId?: number,
+): Promise<QuoteRequest> {
+  return withTransaction(async (client) => {
+    const current = await queryOneWithClient<QuoteRow>(client, `${quoteSelect} WHERE id = $1 FOR UPDATE`, [id])
+    if (!current) throw new NotFoundError('Demande de devis')
 
-  values.push(id)
-  const row = await queryOne<QuoteRow>(
-    `UPDATE quote_requests SET ${updates.join(', ')}
-     WHERE id = $${values.length}
-     RETURNING id, reference, status, customer_name, company, email, phone,
-               event_type, to_char(event_date, 'YYYY-MM-DD') AS event_date,
-               location, guest_count, budget, services, message, consent,
-               admin_note, created_at, updated_at`,
-    values,
-  )
-  if (!row) throw new NotFoundError('Demande de devis')
-  const files = await loadFiles([id])
-  return toQuote(row, files.get(id) ?? [])
+    const nextStatus = input.status ?? current.status
+    const nextNote = input.adminNote !== undefined ? input.adminNote : current.adminNote
+    const statusChanged = nextStatus !== current.status
+    const noteChanged = input.adminNote !== undefined && input.adminNote !== current.adminNote
+
+    const row = await queryOneWithClient<QuoteRow>(
+      client,
+      `UPDATE quote_requests SET status = $1, admin_note = $2
+       WHERE id = $3
+       RETURNING id, reference, status, customer_name, company, email, phone,
+                 event_type, to_char(event_date, 'YYYY-MM-DD') AS event_date,
+                 location, guest_count, budget, services, message, consent,
+                 admin_note, created_at, updated_at`,
+      [nextStatus, nextNote, id],
+    )
+    if (!row) throw new NotFoundError('Demande de devis')
+
+    if (statusChanged || noteChanged) {
+      await queryOneWithClient(
+        client,
+        `INSERT INTO quote_status_events (quote_request_id, status, note, admin_user_id)
+         VALUES ($1, $2, $3, $4)`,
+        [id, nextStatus, noteChanged ? nextNote : null, adminUserId ?? null],
+      )
+    }
+
+    const files = await loadFiles([id])
+    const events = await loadEvents([id])
+    return toQuote(row, files.get(id) ?? [], events.get(id) ?? [])
+  })
 }
 
-export async function archiveQuote(id: number): Promise<void> {
-  const row = await queryOne<{ id: number }>(
-    `UPDATE quote_requests SET status = 'archived' WHERE id = $1 RETURNING id`,
-    [id],
-  )
-  if (!row) throw new NotFoundError('Demande de devis')
+export async function archiveQuote(id: number, adminUserId?: number): Promise<void> {
+  await withTransaction(async (client) => {
+    const row = await queryOneWithClient<{ id: number; status: QuoteStatus }>(
+      client,
+      `UPDATE quote_requests SET status = 'archived' WHERE id = $1 RETURNING id, status`,
+      [id],
+    )
+    if (!row) throw new NotFoundError('Demande de devis')
+    await queryOneWithClient(
+      client,
+      `INSERT INTO quote_status_events (quote_request_id, status, note, admin_user_id)
+       VALUES ($1, 'archived', $2, $3)`,
+      [id, 'Demande archivée', adminUserId ?? null],
+    )
+  })
 }
-
-
