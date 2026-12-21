@@ -2,11 +2,19 @@ node_modules/
 dist/
 build/
 .cache/
-# MODIFIÉ : les secrets locaux ne doivent jamais être commités.
+
+# Secrets / env locaux (ne jamais committer)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Uploads runtime (générés localement / en prod)
+uploads/
 backend/uploads/
+
+# Build / tooling
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
@@ -15,11 +23,14 @@ logs/
 *.log
 .claude-replay.*
 .tmp-*
-/.figma/design-context/
 
-# Platform-managed agentplat state, not project source. In the
-# client-initiated single-repo workspace layout (make's `Path: "."` spec) the
-# repo root IS the workspace root, so these land inside this repo rather than
-# beside it.
+# Fichiers locaux / outils internes
+.DS_Store
+/.figma/*
+!/.figma/make/
+!/.figma/make/site.json
+/.figma/make/*
+!/.figma/make/site.json
+/.figma/design-context/
 /.plugins/
 /.opencode-skills/

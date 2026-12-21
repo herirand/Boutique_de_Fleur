@@ -31,7 +31,7 @@ Déjà configuré avec :
 ### Étape 1 : Générer le build de production
 
 ```bash
-cd /home/herirand/Documents/PERSO/FrontSiteDeFleur/FinalBoutique
+cd <racine-du-projet>
 pnpm build
 ```
 
