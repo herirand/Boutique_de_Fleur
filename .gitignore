@@ -2,7 +2,11 @@ node_modules/
 dist/
 build/
 .cache/
-.env*
+# MODIFIÉ : les secrets locaux ne doivent jamais être commités.
+.env
+.env.*
+!.env.example
+backend/uploads/
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo

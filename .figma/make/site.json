@@ -1,12 +1,16 @@
 {
   "title": "i.fleur — Boutique de fleurs à Antananarivo",
-  "description": "Bouquets d'anthuriums et de fleurs de saison composés à Antananarivo. Livraison du lundi au samedi, abonnements et créations sur mesure.",
+  "description": "Bouquets d'anthuriums et de fleurs de saison composées à Antananarivo. Livraison du lundi au samedi, abonnements et créations sur mesure.",
   "language": "fr",
   "robots": {
-    "index": false
+    "index": true,
+    "follow": true
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
+  },
+  "openGraph": {
+    "image": "https://i.fleur/meta-image.jpg"
   }
 }
